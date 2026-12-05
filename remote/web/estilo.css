@@ -38,6 +38,7 @@
 }
 
 html {
+  visibility: hidden;
   background: var(--papel);
   color: var(--tinta);
   font-family: "Atkinson Next", system-ui, sans-serif;
@@ -676,4 +677,8 @@ button[aria-busy="true"]::after {
 
 .bloque > h2:first-child {
   margin-top: 0;
+}
+
+html.visible {
+  visibility: visible;
 }

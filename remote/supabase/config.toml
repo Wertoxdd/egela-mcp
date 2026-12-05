@@ -1,5 +1,4 @@
 # Proyecto Supabase PRINCIPAL de egela-mcp.
-# Sustituye TU-WEB por la dirección de tu web estática (ver remote/README.md).
 # Se aplica con:  supabase config push
 
 project_id = "egela-mcp"
@@ -13,8 +12,8 @@ extra_search_path = ["public"]
 major_version = 17
 
 [auth]
-site_url = "https://TU-WEB.netlify.app"
-additional_redirect_urls = ["https://TU-WEB.netlify.app/**"]
+site_url = "https://wertoxdd.github.io/egela-mcp"
+additional_redirect_urls = ["https://wertoxdd.github.io/egela-mcp/**"]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
 refresh_token_reuse_interval = 10

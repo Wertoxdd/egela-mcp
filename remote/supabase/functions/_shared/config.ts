@@ -1,4 +1,5 @@
 // Configuración leída de los secretos de Edge Functions.
+import { DESPLIEGUE } from "./despliegue.ts";
 
 export const EGELA_URL = "https://egela.ehu.eus";
 export const EGELA_HOST = "egela.ehu.eus";
@@ -25,7 +26,11 @@ export function supabaseUrl(): string {
 }
 
 export function webUrl(): string {
-  return env("WEB_URL").replace(/\/+$/, "");
+  return (Deno.env.get("WEB_URL") || DESPLIEGUE.webUrl).replace(/\/+$/, "");
+}
+
+export function extractorUrl(): string {
+  return Deno.env.get("EXTRACTOR_URL") || DESPLIEGUE.extractorUrl;
 }
 
 export function mcpResourceUrl(): string {

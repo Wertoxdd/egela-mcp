@@ -37,7 +37,23 @@ Cliente IA ──OAuth──> Supabase Auth ──> web estática (consentimient
 
 ---
 
-## Despliegue paso a paso
+## Despliegue asistido (este repo)
+
+Este repo ya está preparado para el despliegue de Wertoxdd: proyecto `eGela MCP` (`zlseavlewrvfqamfjrpm`), extractor dentro de `Zen TabSync` (`rpqcmaywyyazlodpzdnq`) y web en GitHub Pages.
+
+1. Activa GitHub Pages: *Settings › Pages › Source: GitHub Actions*. El workflow `pages.yml` publica `remote/web` en `https://wertoxdd.github.io/egela-mcp/`.
+2. Desde la carpeta del repo:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File remote\configurar.ps1
+   ```
+
+   El script genera los secretos en tu PC, despliega el extractor, guarda los secretos, aplica la configuración de Auth y despliega las funciones. Al final te pide pegar una línea en el SQL Editor.
+3. Sigue con la prueba de viabilidad (paso 8 de abajo) y el latido (paso 10).
+
+La web en GitHub Pages no admite cabeceras propias: la CSP va en una etiqueta `meta` y la protección contra marcos se hace con `js/marco.js`.
+
+## Despliegue paso a paso (genérico)
 
 Necesitas: una cuenta de **Supabase**, una de **Netlify** (o Cloudflare Pages), **Node.js** (para `npx supabase`) y Python con la versión local de `egela` instalada.
 

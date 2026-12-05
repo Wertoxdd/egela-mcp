@@ -1,7 +1,7 @@
 // Llamada al proyecto extractor (sin secretos de este proyecto).
 // Solo se le envían los bytes del documento: ni el token, ni la clave, ni el usuario.
 
-import { env } from "./config.ts";
+import { env, extractorUrl } from "./config.ts";
 import { hmacSha256, sha256Hex, toHex } from "./crypto.ts";
 
 export interface ExtractResult {
@@ -26,7 +26,7 @@ export async function extractRemote(
   const sig = toHex(
     await hmacSha256(env("EXTRACTOR_SECRET"), new TextEncoder().encode(signingString(ts, bodyHash, filename, from, to))),
   );
-  const resp = await fetchImpl(env("EXTRACTOR_URL"), {
+  const resp = await fetchImpl(extractorUrl(), {
     method: "POST",
     body: new Uint8Array(data),
     redirect: "error",

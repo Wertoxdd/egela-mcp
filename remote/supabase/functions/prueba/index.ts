@@ -7,7 +7,6 @@
 // Protegida con la cabecera x-prueba-clave = secreto PRUEBA_CLAVE.
 // BÓRRALA en cuanto termines:  supabase functions delete prueba && supabase secrets unset PRUEBA_CLAVE
 
-import { env } from "../_shared/config.ts";
 import { timingSafeEqual } from "../_shared/crypto.ts";
 import { EgelaClient } from "../_shared/egela.ts";
 import { extractRemote } from "../_shared/extract_client.ts";
@@ -75,6 +74,3 @@ Deno.serve(async (req) => {
     headers: { "content-type": "application/json", "cache-control": "no-store" },
   });
 });
-
-// Evita que alguien despliegue esto sin el extractor configurado.
-env("EXTRACTOR_URL");
