@@ -29,17 +29,6 @@ $claveCifrado = [Convert]::ToBase64String((Bytes 32))
 $passApp = UrlSafe 32
 $secretoExtractor = UrlSafe 48
 
-# --- Host del pooler -------------------------------------------------------
-Write-Host ""
-Write-Host "Paso 1: host del pooler de Postgres" -ForegroundColor Green
-Write-Host "Se abre el panel. En 'Connect', pestana 'Transaction pooler', copia el host:"
-Write-Host "la parte entre '@' y ':6543' (por ejemplo aws-0-eu-west-1.pooler.supabase.com)."
-Start-Process "https://supabase.com/dashboard/project/${principal}?showConnect=true"
-do {
-  $pooler = (Read-Host "Pega el host").Trim()
-} until ($pooler -match '^[a-z0-9.-]+\.pooler\.supabase\.com$')
-$dbUrl = "postgresql://egela_app.${principal}:${passApp}@${pooler}:6543/postgres"
-
 # --- Supabase CLI ------------------------------------------------------------
 Ejecutar "Iniciar sesion en Supabase (se abre el navegador)" { npx --yes supabase@latest login }
 
@@ -62,6 +51,25 @@ try {
   Ejecutar "Vincular el proyecto eGela MCP (si pide la contrasena de la base de datos, pulsa Enter)" {
     npx --yes supabase@latest link --project-ref $principal
   }
+  # El CLI guarda la direccion del pooler al vincular: se lee de ahi.
+  $pooler = $null
+  $poolerFile = Join-Path $raiz "supabase\.temp\pooler-url"
+  if (Test-Path $poolerFile) {
+    $contenido = Get-Content $poolerFile -Raw
+    if ($contenido -match '@([a-z0-9.-]+\.pooler\.supabase\.com)') { $pooler = $Matches[1] }
+  }
+  if ($pooler) {
+    Write-Host "Host del pooler detectado: $pooler"
+  } else {
+    Write-Host "No he podido detectar el host del pooler." -ForegroundColor Yellow
+    Write-Host "En el panel pulsa 'Connect' (arriba), elige 'Transaction pooler' y copia la parte entre '@' y ':6543'."
+    Start-Process "https://supabase.com/dashboard/project/${principal}?showConnect=true"
+    do {
+      $pooler = (Read-Host "Pega el host").Trim()
+    } until ($pooler -match '^[a-z0-9.-]+\.pooler\.supabase\.com$')
+  }
+  $dbUrl = "postgresql://egela_app.${principal}:${passApp}@${pooler}:6543/postgres"
+
   $lineas = @(
     "EGELA_DB_URL=$dbUrl",
     "EGELA_ENC_KEYS={`"1`":`"$claveCifrado`"}",
