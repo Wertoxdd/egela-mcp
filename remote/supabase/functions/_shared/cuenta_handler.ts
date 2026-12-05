@@ -38,7 +38,7 @@ export function createCuentaHandler(d: CuentaDeps): (req: Request) => Promise<Re
   const cors = {
     "access-control-allow-origin": d.webOrigin,
     "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
-    "access-control-allow-headers": "authorization, content-type",
+    "access-control-allow-headers": "authorization, content-type, apikey, x-client-info",
     "access-control-max-age": "600",
     vary: "Origin",
   };

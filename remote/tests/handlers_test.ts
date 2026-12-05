@@ -293,3 +293,14 @@ Deno.test("identidad: usuario LDAP igual a la parte local del correo", () => {
   assert(!sameIdentity("alumno001@ikasle.ehu.eus", "alumno0012"));
   assert(!sameIdentity("", ""));
 });
+
+Deno.test("cuenta: la comprobación previa (CORS) permite las cabeceras que envía la web", async () => {
+  const { deps } = cuentaDeps();
+  const pre = await createCuentaHandler(deps)(new Request("https://p.supabase.co/functions/v1/cuenta/vincular", {
+    method: "OPTIONS",
+    headers: { origin: WEB, "access-control-request-method": "POST", "access-control-request-headers": "authorization,apikey,content-type" },
+  }));
+  assertEquals(pre.status, 204);
+  const allowed = (pre.headers.get("access-control-allow-headers") ?? "").split(",").map((h) => h.trim());
+  for (const h of ["authorization", "apikey", "content-type"]) assert(allowed.includes(h), `falta ${h}`);
+});
