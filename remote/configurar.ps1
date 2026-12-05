@@ -5,7 +5,8 @@
 $ErrorActionPreference = "Stop"
 $raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
 $principal = "zlseavlewrvfqamfjrpm"   # proyecto eGela MCP
-$zentabsync = "rpqcmaywyyazlodpzdnq"  # proyecto Zen TabSync (aloja el extractor)
+$organizacion = "wktvgmveybwplljinivn" # organizacion de Supabase
+$nombreExtractor = "eGela Extractor"    # proyecto aparte, solo para extraer texto
 
 function Bytes([int]$n) {
   $b = New-Object byte[] $n
@@ -32,15 +33,45 @@ $secretoExtractor = UrlSafe 48
 # --- Supabase CLI ------------------------------------------------------------
 Ejecutar "Iniciar sesion en Supabase (se abre el navegador)" { npx --yes supabase@latest login }
 
+# --- Proyecto extractor (aislado: sin acceso a la clave ni a los tokens) ---------
+function Proyectos { return (npx --yes supabase@latest projects list -o json | Out-String | ConvertFrom-Json) }
+function RefDe($p) { if ($p.ref) { return $p.ref } else { return $p.id } }
+
+$extractor = Proyectos | Where-Object { $_.name -eq $nombreExtractor } | Select-Object -First 1
+if ($extractor) {
+  $refExtractor = RefDe $extractor
+  Write-Host ""
+  Write-Host "El proyecto '$nombreExtractor' ya existe ($refExtractor): se reutiliza."
+} else {
+  $passExtractor = UrlSafe 32
+  Ejecutar "Crear el proyecto '$nombreExtractor' (gratuito, region UE)" {
+    npx --yes supabase@latest projects create $nombreExtractor --org-id $organizacion --region eu-west-1 --db-password $passExtractor
+  }
+  $extractor = Proyectos | Where-Object { $_.name -eq $nombreExtractor } | Select-Object -First 1
+  if (-not $extractor) { throw "No encuentro el proyecto recien creado." }
+  $refExtractor = RefDe $extractor
+}
+
+Write-Host ""
+Write-Host ">> Esperando a que '$nombreExtractor' este listo (puede tardar unos minutos)" -ForegroundColor Cyan
+for ($i = 0; $i -lt 60; $i++) {
+  $estado = (Proyectos | Where-Object { (RefDe $_) -eq $refExtractor } | Select-Object -First 1).status
+  if ($estado -eq "ACTIVE_HEALTHY") { break }
+  Write-Host "   estado: $estado"
+  Start-Sleep -Seconds 10
+}
+if ($estado -ne "ACTIVE_HEALTHY") { throw "El proyecto extractor no ha arrancado a tiempo. Vuelve a ejecutar el script en unos minutos." }
+$urlExtractor = "https://$refExtractor.supabase.co/functions/v1/extract"
+
 Push-Location (Join-Path $raiz "extractor")
 try {
-  Ejecutar "Vincular el proyecto Zen TabSync (si pide la contrasena de la base de datos, pulsa Enter)" {
-    npx --yes supabase@latest link --project-ref $zentabsync
+  Ejecutar "Vincular el proyecto extractor (si pide la contrasena de la base de datos, pulsa Enter)" {
+    npx --yes supabase@latest link --project-ref $refExtractor
   }
-  Ejecutar "Guardar EXTRACTOR_SECRET en Zen TabSync" {
+  Ejecutar "Guardar EXTRACTOR_SECRET en el extractor" {
     npx --yes supabase@latest secrets set "EXTRACTOR_SECRET=$secretoExtractor"
   }
-  Ejecutar "Desplegar el extractor en Zen TabSync" {
+  Ejecutar "Desplegar el extractor" {
     npx --yes supabase@latest functions deploy extract --no-verify-jwt --use-api
   }
 } finally { Pop-Location }
@@ -75,6 +106,7 @@ try {
     "EGELA_ENC_KEYS={`"1`":`"$claveCifrado`"}",
     "EGELA_ENC_CURRENT=1",
     "EXTRACTOR_SECRET=$secretoExtractor",
+    "EXTRACTOR_URL=$urlExtractor",
     "EGELA_IDENTITY_CHECK=estricto"
   )
   [IO.File]::WriteAllLines($envFile, $lineas)

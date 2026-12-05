@@ -30,7 +30,9 @@ export function webUrl(): string {
 }
 
 export function extractorUrl(): string {
-  return Deno.env.get("EXTRACTOR_URL") || DESPLIEGUE.extractorUrl;
+  const url = Deno.env.get("EXTRACTOR_URL") || DESPLIEGUE.extractorUrl;
+  if (!url) throw new Error("Falta la variable de entorno EXTRACTOR_URL");
+  return url;
 }
 
 export function mcpResourceUrl(): string {
