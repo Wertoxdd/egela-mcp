@@ -23,13 +23,30 @@
   <li aria-current="step"><b>Vincular</b>tu cuenta de eGela</li>
 </ol>
 <h1>Vincula tu cuenta de eGela</h1>
-<p class="entradilla">Ejecuta <code>egela token</code> en tu ordenador y pega aquí lo que copia.</p>
+<p class="entradilla">Dos pasos: saca tu token con un comando y pégalo aquí. No hay que instalar nada.</p>
+
+<section class="bloque" aria-labelledby="t-token">
+  <h2 id="t-token">1. Saca tu token</h2>
+  <p>Abre <strong>PowerShell</strong> (en Windows, busca «PowerShell» en el menú Inicio), pega este comando y pulsa Enter. Te pide tu usuario y contraseña de eGela, habla solo con <code>egela.ehu.eus</code> y deja el token copiado. Tu contraseña no pasa por esta web.</p>
+  <pre class="comando" id="cmd-windows">$u = Read-Host &quot;Usuario de eGela&quot;; $s = Read-Host &quot;Contraseña de eGela&quot; -AsSecureString; $p = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s)); (Invoke-RestMethod -Method Post -Uri &quot;https://egela.ehu.eus/login/token.php&quot; -Body @{username=$u; password=$p; service=&quot;moodle_mobile_app&quot;}).token | Set-Clipboard; $p = $null; &quot;Token copiado al portapapeles&quot;</pre>
+  <div class="acciones"><button type="button" class="secundario" data-copiar="cmd-windows">Copiar comando</button></div>
+  <details class="otro-sistema">
+    <summary>Uso Mac</summary>
+    <p>Abre <strong>Terminal</strong>, pega esto y pulsa Enter:</p>
+    <pre class="comando" id="cmd-mac">read -p &quot;Usuario de eGela: &quot; u; read -s -p &quot;Contraseña de eGela: &quot; p; echo; curl -s https://egela.ehu.eus/login/token.php --data-urlencode &quot;username=$u&quot; --data-urlencode &quot;password=$p&quot; -d service=moodle_mobile_app | python3 -c &#x27;import json,sys; print(json.load(sys.stdin)[&quot;token&quot;], end=&quot;&quot;)&#x27; | pbcopy; unset p; echo &quot;Token copiado al portapapeles&quot;</pre>
+    <div class="acciones"><button type="button" class="secundario" data-copiar="cmd-mac">Copiar comando</button></div>
+  </details>
+</section>
+
+<section class="bloque" aria-labelledby="t-pegar">
+  <h2 id="t-pegar">2. Pégalo aquí</h2>
 <div id="estado" class="aviso" hidden></div>
 <form id="form" autocomplete="off">
-  <label for="token">Token de eGela</label>
+  <label for="token">Token de eGela (Ctrl+V)</label>
   <input id="token" type="password" required minlength="16" maxlength="128" autocomplete="off" spellcheck="false">
   <div class="acciones"><button type="submit" id="guardar">Vincular cuenta</button></div>
 </form>
+</section>
 <p class="suave">Lo comprobamos con eGela, lo guardamos cifrado y caduca a los 30 días. Nunca te pediremos tu contraseña.</p>
 <p class="suave">Sesión iniciada como <span id="cuenta"></span>. <a href="#" data-accion="salir">Salir</a></p>
 </main>

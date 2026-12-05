@@ -682,3 +682,34 @@ button[aria-busy="true"]::after {
 html.visible {
   visibility: visible;
 }
+
+/* Comandos para copiar en la página de vincular */
+.comando {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: var(--t-0);
+  line-height: 1.5;
+  background: #fff;
+  border: 1px solid var(--linea);
+  border-left: 3px solid var(--hoja);
+  border-radius: 6px;
+  padding: 0.85rem 1rem;
+  margin: 0;
+  max-width: 36rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.otro-sistema {
+  margin-top: var(--ritmo);
+  max-width: 36rem;
+}
+
+.otro-sistema summary {
+  cursor: pointer;
+  color: var(--hoja);
+  font-weight: 650;
+}
+
+.otro-sistema[open] summary {
+  margin-bottom: 0.75rem;
+}

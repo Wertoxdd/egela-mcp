@@ -24,3 +24,18 @@
     }
   });
 })();
+
+// Botones "Copiar comando"
+document.querySelectorAll("[data-copiar]").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const texto = document.getElementById(btn.dataset.copiar).textContent;
+    try {
+      await navigator.clipboard.writeText(texto);
+      const original = btn.textContent;
+      btn.textContent = "Copiado";
+      setTimeout(() => (btn.textContent = original), 2000);
+    } catch {
+      show("estado", "No se ha podido copiar. Selecciona el comando y cópialo con Ctrl+C.", "error");
+    }
+  });
+});
