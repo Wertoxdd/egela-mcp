@@ -23,22 +23,23 @@
   <li><b>Vincular</b>tu cuenta de eGela</li>
 </ol>
 <h1>Entra con tu correo de la EHU</h1>
-<p class="entradilla">Te enviamos un código de 6 dígitos. No hay contraseña que recordar.</p>
+<p class="entradilla">Te enviamos un enlace a tu correo. No hay contraseña que recordar.</p>
 <div id="estado" class="aviso" hidden></div>
 <form id="form" autocomplete="on">
   <label for="email">Correo de la UPV/EHU</label>
   <input id="email" type="email" required placeholder="usuario@ikasle.ehu.eus" autocomplete="email">
-  <div class="acciones"><button type="submit" id="enviar">Enviarme el código</button></div>
+  <div class="acciones"><button type="submit" id="enviar">Enviarme el enlace</button></div>
 </form>
-<form id="form-codigo" hidden autocomplete="off">
-  <label for="codigo">Código de 6 dígitos</label>
-  <input id="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required class="codigo">
-  <div class="acciones">
-    <button type="submit" id="verificar">Entrar</button>
-    <button type="button" id="otro-correo" class="secundario">Usar otro correo</button>
-  </div>
-  <p class="suave">¿No llega? Mira en spam o en cuarentena del correo de la EHU. Puede tardar un par de minutos.</p>
-</form>
+<section id="enviado" class="listo" hidden aria-live="polite">
+  <h2>Revisa tu correo</h2>
+  <p>Te hemos enviado un enlace a <strong id="correo-enviado"></strong>.</p>
+  <ul class="ejemplos">
+    <li>Ábrelo <strong>en este mismo navegador</strong>: si lo abres en el móvil, no sirve aquí.</li>
+    <li>Si no llega en un par de minutos, mira en spam o en la cuarentena del correo de la EHU.</li>
+    <li>No lo pidas muchas veces seguidas: hay un límite de envíos por hora.</li>
+  </ul>
+  <div class="acciones"><button type="button" id="otro-correo" class="secundario">Usar otro correo</button></div>
+</section>
 <p class="suave" id="nota-dominios">Solo se admiten correos @ikasle.ehu.eus y @ehu.eus.</p>
 </main>
 <footer class="pie">
