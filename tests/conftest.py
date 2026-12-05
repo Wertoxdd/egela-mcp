@@ -12,6 +12,8 @@ COURSES = [
     {"id": 10, "fullname": "Redes de Computadores", "shortname": "RC"},
     {"id": 20, "fullname": "Bases de Datos", "shortname": "BD"},
     {"id": 30, "fullname": "Ingeniería del Software", "shortname": "IS"},
+    {"id": 40, "fullname": "Programación Básica 2024", "shortname": "PB", "enddate": 1_700_000_000},
+    {"id": 50, "fullname": "Optativa oculta", "shortname": "OO", "hidden": 1},
 ]
 
 
@@ -47,7 +49,18 @@ def contents_for(course_id):
                 {"type": "file", "filename": "guia.pdf", "fileurl": f"{BASE}/webservice/pluginfile.php/1/guia.pdf",
                  "filesize": 1000, "timemodified": 1_700_000_000, "mimetype": "application/pdf"}]},
         ]},
-        {"section": 1, "name": "Tema 1: Introducción", "modules": [
+        {"section": 1, "name": "Tema 1: Introducción",
+         "summary": "<p>Lectura <b>obligatoria</b> antes de clase.</p><script>x()</script>", "modules": [
+            {"id": 104, "name": "aviso", "modname": "label", "description": "<p>El examen es el <i>15 de enero</i>.</p>"},
+            {"id": 105, "name": "Normas del laboratorio", "modname": "page", "contents": [
+                {"type": "file", "filename": "index.html", "fileurl": f"{BASE}/webservice/pluginfile.php/3/index.html",
+                 "filesize": 100, "timemodified": 1_780_000_000}]},
+            {"id": 106, "name": "Prácticas", "modname": "folder", "contents": [
+                {"type": "file", "filename": "p1.txt", "filepath": "/lab1/", "fileurl": f"{BASE}/webservice/pluginfile.php/4/p1.txt",
+                 "filesize": 10, "timemodified": 1_780_000_000}]},
+            {"id": 107, "name": "Roto", "modname": "resource", "contents": [
+                {"type": "file", "filename": "roto.pdf", "fileurl": f"{BASE}/webservice/pluginfile.php/5/roto.pdf",
+                 "filesize": 10, "timemodified": 1_780_000_000}]},
             {"id": 101, "name": "Apuntes T1", "modname": "resource", "contents": [
                 {"type": "file", "filename": "tema1.pdf", "fileurl": f"{BASE}/webservice/pluginfile.php/2/tema1.pdf",
                  "filesize": 2000, "timemodified": 1_780_000_000, "mimetype": "application/pdf"}]},
@@ -119,6 +132,9 @@ def session():
     files = {
         "/webservice/pluginfile.php/1/guia.pdf": make_pdf(["Guia docente de Redes"]),
         "/webservice/pluginfile.php/2/tema1.pdf": make_pdf(["Pagina uno del tema", "Pagina dos del tema"]),
+        "/webservice/pluginfile.php/3/index.html": "<h1>Normas</h1><ul><li>Bata</li><li>Gafas</li></ul>".encode(),
+        "/webservice/pluginfile.php/4/p1.txt": b"enunciado practica 1",
+        "/webservice/pluginfile.php/5/roto.pdf": b"%PDF-1.4 esto no es un pdf",
     }
     return FakeSession(files)
 

@@ -56,7 +56,7 @@ class EgelaClient:
     def __init__(self, token: str, session: requests.Session | None = None, base_url: str | None = None):
         self.token = token
         self.base_url = (base_url or config.BASE_URL).rstrip("/")
-        self.http = session or requests.Session()
+        self.http = session or _make_session()
         self._host = urlparse(self.base_url).hostname
         self._cache: dict[Any, tuple[float, Any]] = {}
         self._userid: int | None = None
@@ -186,6 +186,24 @@ class EgelaClient:
         if data[:1] == b"{" and b'"errorcode"' in data[:500]:
             raise EgelaError("eGela ha rechazado la descarga (¿token caducado?). Ejecuta `egela login`.")
         return data
+
+
+def _make_session() -> requests.Session:
+    """Sesión HTTP que reutiliza la conexión y reintenta fallos pasajeros."""
+    from requests.adapters import HTTPAdapter
+    from urllib3.util.retry import Retry
+
+    retry = Retry(
+        total=3,
+        backoff_factor=0.5,  # 0,5 s, 1 s, 2 s
+        status_forcelist=(429, 502, 503, 504),
+        allowed_methods=frozenset({"GET", "POST"}),  # todas las llamadas usadas son de lectura
+        respect_retry_after_header=True,
+    )
+    session = requests.Session()
+    session.mount("https://", HTTPAdapter(max_retries=retry))
+    session.headers["User-Agent"] = "egela-mcp/0.2"
+    return session
 
 
 def flatten(params: dict[str, Any], prefix: str = "") -> dict[str, Any]:

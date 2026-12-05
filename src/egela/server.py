@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
@@ -38,12 +40,18 @@ def _run(fn, *args, **kwargs) -> str:
         return fn(*args, **kwargs)
     except (AuthError, EgelaError) as exc:
         return f"Error: {exc}"
+    except Exception as exc:  # nunca dejar caer el servidor por un caso raro
+        logging.getLogger("egela").exception("Error inesperado")
+        return f"Error inesperado ({type(exc).__name__}). Si se repite, revisa los registros de Claude Desktop."
 
 
 @mcp.tool(annotations=READ_ONLY)
-def listar_asignaturas() -> str:
-    """Lista las asignaturas en las que estás matriculado en eGela, con su id."""
-    return _run(lambda: tools().listar_asignaturas())
+def listar_asignaturas(incluir_antiguas: bool = False) -> str:
+    """Lista tus asignaturas de eGela con su id.
+
+    Por defecto solo las del curso actual; incluir_antiguas=true muestra también las de años anteriores y las ocultas.
+    """
+    return _run(lambda: tools().listar_asignaturas(incluir_antiguas))
 
 
 @mcp.tool(annotations=READ_ONLY)

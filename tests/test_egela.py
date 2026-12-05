@@ -193,3 +193,84 @@ def test_servidor_registra_herramientas():
 
     names = {t.name for t in asyncio.run(mcp.list_tools())}
     assert names == {"listar_asignaturas", "ver_contenidos", "novedades", "buscar", "leer_documento", "descargar"}
+
+
+# ---- mejoras v0.2 ----------------------------------------------------------
+
+def _gets(session):
+    return [c for c in session.calls if c[0] == "get"]
+
+
+def test_leer_por_partes_descarga_una_vez(client, session):
+    t = Tools(client)
+    t.leer_documento("10:101:0", desde_pagina=1, hasta_pagina=1)
+    t.leer_documento("10:101:0", desde_pagina=2)
+    assert len(_gets(session)) == 1
+
+
+def test_pdf_solo_extrae_paginas_pedidas(client):
+    t = Tools(client)
+    t.leer_documento("10:101:0", hasta_pagina=1)
+    doc = next(iter(t._docs._items.values()))[1]
+    assert set(doc._pdf_cache) == {1}
+
+
+def test_archivo_roto_da_mensaje_claro(client):
+    out = Tools(client).leer_documento("10:107:0")
+    assert "dañado" in out
+
+
+def test_formato_no_soportado_no_descarga(client, session):
+    from egela.client import FileRef
+    t = Tools(client)
+    client.file_by_id = lambda i: FileRef(i, 10, "Redes", "S", "M", "video.mp4", f"{BASE}/x", 1, "", 0)
+    assert "No sé extraer" in t.leer_documento("10:1:0")
+    assert not _gets(session)
+
+
+def test_listar_oculta_antiguas_y_ocultas(client):
+    t = Tools(client)
+    out = t.listar_asignaturas()
+    assert "Programación Básica" not in out and "Optativa oculta" not in out
+    assert "2 de cursos anteriores" in out
+    assert "Programación Básica" in t.listar_asignaturas(incluir_antiguas=True)
+
+
+def test_asignatura_antigua_se_puede_consultar_por_nombre(client):
+    assert client.find_course("programacion basica")["id"] == 40
+
+
+def test_contenidos_incluyen_resumen_notas_paginas_y_carpetas(client):
+    out = Tools(client).ver_contenidos("redes")
+    assert "> Lectura obligatoria antes de clase." in out and "x()" not in out
+    assert "[nota] El examen es el 15 de enero." in out
+    assert "[página] Normas del laboratorio (id 10:105:0)" in out
+    assert "[carpeta Prácticas] lab1/p1.txt" in out
+
+
+def test_leer_pagina_html_como_texto(client):
+    out = Tools(client).leer_documento("10:105:0")
+    assert "Normas" in out and "- Bata" in out and "<li>" not in out
+
+
+def test_buscar_varias_palabras_en_cualquier_orden(client):
+    out = Tools(client).buscar("tema1 introduccion")
+    assert "tema1.pdf" in out
+
+
+def test_html_to_text_enlaces():
+    from egela.extract import html_to_text
+    assert html_to_text('<p>Ver <a href="https://x.org">esto</a>&nbsp;ya</p>') == "Ver esto (https://x.org) ya"
+
+
+def test_sesion_con_reintentos():
+    from egela.client import _make_session
+    adapter = _make_session().get_adapter("https://egela.ehu.eus")
+    assert adapter.max_retries.total == 3 and 503 in adapter.max_retries.status_forcelist
+
+
+def test_error_inesperado_no_tumba_el_servidor():
+    from egela.server import _run
+    def boom():
+        raise KeyError("x")
+    assert _run(boom).startswith("Error inesperado")

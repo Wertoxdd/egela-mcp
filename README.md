@@ -8,11 +8,11 @@ Permite que Claude Desktop consulte y lea los contenidos de tus asignaturas. Sol
 
 | Herramienta | Qué hace |
 |---|---|
-| `listar_asignaturas` | Tus asignaturas, con su id |
-| `ver_contenidos` | Secciones, archivos y enlaces de una asignatura |
+| `listar_asignaturas` | Tus asignaturas del curso actual (o todas, con `incluir_antiguas`) |
+| `ver_contenidos` | Secciones, descripciones, notas del profesorado, archivos, carpetas y enlaces |
 | `novedades` | Archivos nuevos o modificados desde una fecha |
-| `buscar` | Archivos por nombre o sección |
-| `leer_documento` | Texto de un PDF, DOCX, PPTX o archivo de texto, **en memoria** |
+| `buscar` | Archivos por nombre o sección (todas las palabras, en cualquier orden) |
+| `leer_documento` | Texto de PDF, DOCX, PPTX (con notas), páginas de Moodle y texto plano, **en memoria** |
 | `descargar` | Guarda archivos en tu carpeta; solo con `/egela-download` |
 
 No entrega tareas, no escribe en foros y no envía mensajes.
@@ -81,9 +81,16 @@ Los archivos se guardan en `eGela/<Asignatura>/<NN - Sección>/`. Nunca se sobre
 - "Enséñame los contenidos de Estructuras de Datos."
 - "Resúmeme el PDF del tema 2 de Redes."
 
+## Rendimiento
+
+- Un documento leído por partes se descarga una sola vez y se guarda en memoria mientras Claude Desktop está abierto.
+- De los PDF solo se extraen las páginas que se piden.
+- Los fallos pasajeros de red o de eGela se reintentan solos.
+
 ## Limitaciones
 
 - Los PDF escaneados no tienen texto extraíble (no hay OCR).
+- `leer_documento` no abre archivos de más de 60 MB; para esos, `/egela-download`.
 - `buscar` busca por nombres, no dentro de los documentos.
 - Lo que Claude lee se envía a Claude: es material de tus profesores, tenlo en cuenta.
 
