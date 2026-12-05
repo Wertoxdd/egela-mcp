@@ -14,7 +14,7 @@ eGela/
 *.part
 
 # Supabase CLI y secretos
-remote/**/supabase/.temp/
-remote/**/supabase/.branches/
+**/supabase/.temp/
+**/supabase/.branches/
 remote/**/.env
 remote/**/.env.*
