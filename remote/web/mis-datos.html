@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Mis datos · egela-mcp</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <a href="index.html">egela-mcp</a>
+  <nav><a href="vincular.html">Vincular</a><a href="mis-datos.html">Mis datos</a><a href="privacidad.html">Privacidad</a></nav>
+</header>
+<main>
+<h1>Mis datos</h1>
+<div id="estado" class="aviso" hidden></div>
+<div class="tarjeta">
+  <p>Cuenta: <span class="dato" id="cuenta"></span></p>
+  <p id="vinculo"></p>
+  <button id="desvincular" class="secundario">Desvincular eGela</button>
+  <p class="suave">Borra tu token del servidor al momento. Los asistentes de IA dejan de poder leer nada.</p>
+</div>
+<div class="tarjeta">
+  <button id="sesiones" class="secundario">Cerrar todas las sesiones</button>
+  <p class="suave">Cierra tu sesión en esta web en todos tus dispositivos. Para cortar el acceso de los asistentes de IA al momento, usa «Desvincular eGela».</p>
+</div>
+<div class="tarjeta">
+  <label for="confirmar">Para borrar tu cuenta y todos tus datos, escribe BORRAR</label>
+  <input id="confirmar" type="text" autocomplete="off">
+  <button id="borrar" class="peligro" disabled>Borrar mi cuenta</button>
+</div>
+<p class="suave"><a href="#" data-accion="salir">Salir</a></p>
+<p class="suave">Tu token también se puede revocar en eGela: <em>Preferencias › Claves de seguridad</em> (desconecta además la app oficial de Moodle).</p>
+</main>
+<footer>
+  Proyecto de estudiantes, no oficial de la UPV/EHU. Solo lectura: no entrega tareas ni escribe en eGela.
+  · <a href="privacidad.html">Privacidad</a>
+</footer>
+<script src="vendor/supabase-2.119.2.js"></script>
+<script src="config.js"></script>
+<script src="js/comun.js"></script>
+<script src="js/mis-datos.js"></script>
+</body>
+</html>

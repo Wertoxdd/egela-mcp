@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Autorizar · egela-mcp</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <a href="index.html">egela-mcp</a>
+  <nav><a href="vincular.html">Vincular</a><a href="mis-datos.html">Mis datos</a><a href="privacidad.html">Privacidad</a></nav>
+</header>
+<main>
+<h1>Autorizar acceso</h1>
+<div id="estado" class="aviso" hidden></div>
+<div id="detalle" class="tarjeta" hidden>
+  <p>La aplicación</p>
+  <p class="dato" id="cliente"></p>
+  <p>quiere <strong>leer los contenidos de tus asignaturas de eGela</strong> en tu nombre.</p>
+  <p class="suave">Volverá a: <span class="mono" id="destino"></span></p>
+  <p class="suave">Cuenta: <span id="cuenta"></span></p>
+  <p class="suave">Solo lectura: no puede entregar tareas, escribir en foros ni cambiar nada. Puedes cortar el acceso cuando quieras en <a href="mis-datos.html">Mis datos</a>.</p>
+  <button id="aprobar">Autorizar</button>
+  <button id="denegar" class="secundario">Cancelar</button>
+</div>
+</main>
+<footer>
+  Proyecto de estudiantes, no oficial de la UPV/EHU. Solo lectura: no entrega tareas ni escribe en eGela.
+  · <a href="privacidad.html">Privacidad</a>
+</footer>
+<script src="vendor/supabase-2.119.2.js"></script>
+<script src="config.js"></script>
+<script src="js/comun.js"></script>
+<script src="js/consentimiento.js"></script>
+</body>
+</html>

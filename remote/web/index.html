@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Inicio · egela-mcp</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <a href="index.html">egela-mcp</a>
+  <nav><a href="vincular.html">Vincular</a><a href="mis-datos.html">Mis datos</a><a href="privacidad.html">Privacidad</a></nav>
+</header>
+<main>
+<h1>eGela en tu asistente de IA</h1>
+<p>Consulta los contenidos de tus asignaturas de eGela desde Claude, ChatGPT o Gemini: qué han subido, qué hay en cada tema, y lee los apuntes sin entrar en eGela.</p>
+<div class="aviso info">Solo lectura. Nunca te pedimos tu contraseña de eGela y tu token se guarda cifrado.</div>
+
+<h2>1. Añade el conector</h2>
+<p>Dirección del servidor:</p>
+<p><code id="mcp-url">https://TU-PROYECTO.supabase.co/functions/v1/mcp</code></p>
+<ul>
+  <li><strong>Claude</strong> (web, escritorio y móvil): Configuración › Conectores › Añadir conector personalizado.</li>
+  <li><strong>ChatGPT</strong> (planes de pago): Configuración › Apps / Conectores › crear con la dirección anterior.</li>
+  <li><strong>Gemini</strong> (web): Configuración › Apps conectadas › añadir app propia.</li>
+  <li><strong>Claude Code</strong>: <code>claude mcp add --transport http egela &lt;dirección&gt;</code></li>
+</ul>
+<p>Te pedirá entrar con tu <strong>correo de la universidad</strong> (@ikasle.ehu.eus o @ehu.eus) y aprobar el acceso.</p>
+
+<h2>2. Vincula tu cuenta de eGela</h2>
+<ol>
+  <li>Instala la herramienta local: <code>pip install git+https://github.com/Wertoxdd/egela-mcp.git</code></li>
+  <li>Ejecuta <code>egela token</code>. Te pide usuario y contraseña <em>en tu ordenador</em>, obtiene el token directamente de eGela y lo copia al portapapeles. La contraseña no sale de tu PC.</li>
+  <li>Pégalo en <a href="vincular.html">Vincular</a>.</li>
+</ol>
+<p class="suave">La vinculación dura 30 días; después hay que volver a pegar el token.</p>
+
+<h2>Importante</h2>
+<ul>
+  <li>Tu token es el mismo que usa la app oficial de Moodle. Si lo revocas en eGela (<em>Preferencias › Claves de seguridad</em>), también se desconecta la app.</li>
+  <li>Lo que la IA lee de tus apuntes se envía a la empresa de esa IA.</li>
+</ul>
+</main>
+<footer>
+  Proyecto de estudiantes, no oficial de la UPV/EHU. Solo lectura: no entrega tareas ni escribe en eGela.
+  · <a href="privacidad.html">Privacidad</a>
+</footer>
+<script src="vendor/supabase-2.119.2.js"></script>
+<script src="config.js"></script>
+<script src="js/comun.js"></script>
+<script src="js/inicio.js"></script>
+</body>
+</html>

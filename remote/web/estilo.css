@@ -1,0 +1,36 @@
+:root {
+  --fondo: #f7f7f5;
+  --texto: #1d1d1b;
+  --suave: #5f5f5a;
+  --borde: #dcdcd6;
+  --acento: #0b5e3c;
+  --peligro: #a4161a;
+  --aviso: #8a5a00;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+}
+body { max-width: 680px; margin: 0 auto; padding: 32px 20px 64px; line-height: 1.55; }
+header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--borde); padding-bottom: 12px; margin-bottom: 24px; }
+header a { color: var(--texto); text-decoration: none; font-weight: 700; }
+nav a { color: var(--suave); margin-left: 16px; font-size: 0.95em; }
+h1 { font-size: 1.6em; margin: 0 0 8px; }
+h2 { font-size: 1.15em; margin-top: 32px; }
+p, li { color: var(--texto); }
+.suave { color: var(--suave); }
+code, .mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; background: #ecece7; padding: 2px 6px; border-radius: 4px; word-break: break-all; }
+.tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: 10px; padding: 20px; margin: 16px 0; }
+label { display: block; font-weight: 600; margin: 12px 0 6px; }
+input[type=email], input[type=password], input[type=text] { width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 1em; border: 1px solid var(--borde); border-radius: 8px; }
+button { font-size: 1em; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--acento); background: var(--acento); color: #fff; cursor: pointer; margin: 12px 8px 0 0; }
+button.secundario { background: #fff; color: var(--acento); }
+button.peligro { background: var(--peligro); border-color: var(--peligro); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+.aviso { padding: 12px 14px; border-radius: 8px; margin: 16px 0; }
+.aviso.info { background: #e8f1ec; }
+.aviso.error { background: #fbeaea; color: var(--peligro); }
+.aviso.alerta { background: #fdf3e1; color: var(--aviso); }
+.dato { font-size: 1.1em; font-weight: 600; }
+ol li, ul li { margin-bottom: 6px; }
+footer { margin-top: 48px; font-size: 0.9em; color: var(--suave); }
+footer a { color: var(--suave); }

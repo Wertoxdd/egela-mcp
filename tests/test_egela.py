@@ -274,3 +274,38 @@ def test_error_inesperado_no_tumba_el_servidor():
     def boom():
         raise KeyError("x")
     assert _run(boom).startswith("Error inesperado")
+
+
+# ---- egela token (servidor remoto) -----------------------------------------
+
+def test_egela_token_copia_sin_mostrar_ni_guardar(monkeypatch, capsys):
+    from egela import cli
+
+    answers = iter(["alumno", ""])
+    monkeypatch.setattr("builtins.input", lambda *_: next(answers))
+    monkeypatch.setattr(cli.getpass, "getpass", lambda *_: "secreta")
+    monkeypatch.setattr(cli.auth, "request_token", lambda u, p: TOKEN)
+    saved = []
+    monkeypatch.setattr(cli.auth, "save_token", lambda t: saved.append(t))
+    clip = []
+    monkeypatch.setattr(cli, "_copy_to_clipboard", lambda t: clip.append(t) or True)
+
+    assert cli.main(["token"]) == 0
+    out = capsys.readouterr()
+    assert TOKEN not in out.out + out.err
+    assert "secreta" not in out.out + out.err
+    assert clip == [TOKEN, ""]  # copiado y después vaciado
+    assert saved == []  # no se guarda en el PC
+
+
+def test_egela_token_sin_portapapeles_no_muestra_sin_permiso(monkeypatch, capsys):
+    from egela import cli
+
+    answers = iter(["alumno", "n"])
+    monkeypatch.setattr("builtins.input", lambda *_: next(answers))
+    monkeypatch.setattr(cli.getpass, "getpass", lambda *_: "secreta")
+    monkeypatch.setattr(cli.auth, "request_token", lambda u, p: TOKEN)
+    monkeypatch.setattr(cli, "_copy_to_clipboard", lambda t: False)
+
+    assert cli.main(["token"]) == 1
+    assert TOKEN not in capsys.readouterr().out

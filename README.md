@@ -2,7 +2,14 @@
 
 Conector MCP **de solo lectura** para [eGela](https://egela.ehu.eus), el Moodle de la UPV/EHU.
 
-Permite que Claude Desktop consulte y lea los contenidos de tus asignaturas. Solo descarga archivos cuando lo pides con `/egela-download`.
+Hay dos versiones:
+
+| Versión | Para | Dónde |
+|---|---|---|
+| **Local** (esta página) | Claude Desktop y Claude Code, en tu PC. Incluye `/egela-download` | `src/egela` |
+| **Remota** | claude.ai (web y móvil), ChatGPT, Gemini y Claude Code, para cualquier alumno | [`remote/`](remote/README.md) |
+
+La versión local permite que Claude Desktop consulte y lea los contenidos de tus asignaturas. Solo descarga archivos cuando lo pides con `/egela-download`.
 
 ## Qué hace
 
@@ -41,6 +48,14 @@ Te pide tu usuario LDAP y tu contraseña.
 - La contraseña **no se guarda**: solo sirve para obtener un token.
 - El token se guarda en el **Administrador de credenciales de Windows**.
 - `egela logout` lo borra del PC. Para revocarlo en eGela: *Preferencias > Claves de seguridad*.
+
+### Token para la versión remota
+
+```powershell
+egela token
+```
+
+Obtiene un token y lo **copia al portapapeles** sin mostrarlo ni guardarlo, para pegarlo en la página *Vincular* del servidor remoto. Al pulsar Enter, vacía el portapapeles.
 
 ## Conectarlo a Claude Desktop
 

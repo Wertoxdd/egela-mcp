@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Vincular · egela-mcp</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <a href="index.html">egela-mcp</a>
+  <nav><a href="vincular.html">Vincular</a><a href="mis-datos.html">Mis datos</a><a href="privacidad.html">Privacidad</a></nav>
+</header>
+<main>
+<h1>Vincular tu cuenta de eGela</h1>
+<div id="estado" class="aviso" hidden></div>
+<div class="tarjeta">
+  <p>Ejecuta <code>egela token</code> en tu ordenador y pega aquí el token (32 letras y números).</p>
+  <form id="form" autocomplete="off">
+    <label for="token">Token de eGela</label>
+    <input id="token" type="password" required minlength="16" maxlength="128" autocomplete="off" spellcheck="false" inputmode="latin">
+    <button type="submit" id="guardar">Vincular</button>
+  </form>
+  <p class="suave">Se comprueba con eGela, se guarda cifrado y caduca a los 30 días. Nunca te pediremos tu contraseña.</p>
+</div>
+<p class="suave">Sesión: <span id="cuenta"></span> · <a href="#" data-accion="salir">Salir</a></p>
+</main>
+<footer>
+  Proyecto de estudiantes, no oficial de la UPV/EHU. Solo lectura: no entrega tareas ni escribe en eGela.
+  · <a href="privacidad.html">Privacidad</a>
+</footer>
+<script src="vendor/supabase-2.119.2.js"></script>
+<script src="config.js"></script>
+<script src="js/comun.js"></script>
+<script src="js/vincular.js"></script>
+</body>
+</html>

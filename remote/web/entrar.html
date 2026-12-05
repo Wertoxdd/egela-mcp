@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Entrar · egela-mcp</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <a href="index.html">egela-mcp</a>
+  <nav><a href="vincular.html">Vincular</a><a href="mis-datos.html">Mis datos</a><a href="privacidad.html">Privacidad</a></nav>
+</header>
+<main>
+<h1>Entrar</h1>
+<p>Te enviaremos un enlace a tu correo de la universidad. No hay contraseñas.</p>
+<form id="form" class="tarjeta" autocomplete="on">
+  <label for="email">Correo de la UPV/EHU</label>
+  <input id="email" type="email" required placeholder="usuario@ikasle.ehu.eus" autocomplete="email">
+  <button type="submit" id="enviar">Enviar enlace</button>
+</form>
+<div id="estado" class="aviso" hidden></div>
+</main>
+<footer>
+  Proyecto de estudiantes, no oficial de la UPV/EHU. Solo lectura: no entrega tareas ni escribe en eGela.
+  · <a href="privacidad.html">Privacidad</a>
+</footer>
+<script src="vendor/supabase-2.119.2.js"></script>
+<script src="config.js"></script>
+<script src="js/comun.js"></script>
+<script src="js/entrar.js"></script>
+</body>
+</html>

@@ -28,6 +28,56 @@ def cmd_login(_: argparse.Namespace) -> int:
     return 0
 
 
+def _copy_to_clipboard(text: str) -> bool:
+    """Copia al portapapeles sin mostrar el texto. Devuelve False si no hay forma."""
+    import shutil
+    import subprocess
+
+    candidates = []
+    if sys.platform == "win32":
+        candidates.append(["clip"])
+    elif sys.platform == "darwin":
+        candidates.append(["pbcopy"])
+    else:
+        candidates += [["wl-copy"], ["xclip", "-selection", "clipboard"], ["xsel", "--clipboard", "--input"]]
+    for cmd in candidates:
+        if shutil.which(cmd[0]):
+            try:
+                # clip de Windows espera UTF-16; el token es ASCII, así que vale en cualquier caso.
+                subprocess.run(cmd, input=text.encode("utf-8"), check=True, timeout=10)
+                return True
+            except (subprocess.SubprocessError, OSError):
+                continue
+    return False
+
+
+def cmd_token(_: argparse.Namespace) -> int:
+    """Obtiene un token para el servidor remoto y lo copia al portapapeles. No lo guarda ni lo muestra."""
+    print(f"Obtener token de {config.BASE_URL} para el servidor remoto de egela-mcp.")
+    print("Tu contraseña solo se envía a eGela, desde este ordenador. No se guarda en ningún sitio.")
+    username = input("Usuario: ").strip()
+    password = getpass.getpass("Contraseña: ")
+    try:
+        token = auth.request_token(username, password)
+    except Exception as exc:
+        print(f"No se pudo obtener el token: {exc}", file=sys.stderr)
+        return 1
+    finally:
+        password = ""  # noqa: F841
+    if not _copy_to_clipboard(token):
+        print("No he encontrado cómo usar el portapapeles en este sistema.", file=sys.stderr)
+        if input("¿Mostrar el token en pantalla para copiarlo a mano? [s/N] ").strip().lower() != "s":
+            return 1
+        print(f"\n{token}\n")
+        input("Cuando lo hayas pegado, pulsa Enter para continuar.")
+        return 0
+    print("Token copiado al portapapeles. Pégalo en la página «Vincular» del servicio.")
+    input("Cuando lo hayas pegado, pulsa Enter y vaciaré el portapapeles.")
+    _copy_to_clipboard("")
+    print("Portapapeles vaciado.")
+    return 0
+
+
 def cmd_logout(_: argparse.Namespace) -> int:
     print("Token borrado." if auth.delete_token() else "No había ningún token guardado.")
     print("Para revocarlo también en eGela: Preferencias > Claves de seguridad.")
@@ -72,6 +122,7 @@ def main(argv: list[str] | None = None) -> int:
         ("estado", cmd_estado, "comprueba la conexión"),
         ("cursos", cmd_cursos, "lista tus asignaturas"),
         ("serve", cmd_serve, "arranca el servidor MCP (lo usa Claude Desktop)"),
+        ("token", cmd_token, "obtiene un token para el servidor remoto y lo copia al portapapeles"),
     ]:
         sub.add_parser(name, help=help_).set_defaults(func=fn)
     args = parser.parse_args(argv)
