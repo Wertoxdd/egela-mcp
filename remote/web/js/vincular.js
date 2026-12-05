@@ -13,14 +13,14 @@
       show("estado", "Eso no parece un token de eGela (32 letras y números).", "error");
       return;
     }
-    $("guardar").disabled = true;
+    busy($("guardar"), true);
     try {
       const r = await api("/vincular", "POST", { token });
-      show("estado", `Listo${r.nombre ? `, ${r.nombre}` : ""}. Ya puedes usar eGela desde tu asistente. Vuelve a vincular dentro de 30 días.`, "info");
+      show("estado", `Cuenta vinculada${r.nombre ? ` (${r.nombre})` : ""}. Ya puedes preguntar a tu asistente. Caduca dentro de 30 días.`, "info");
     } catch (err) {
       show("estado", err.message, "error");
     } finally {
-      $("guardar").disabled = false;
+      busy($("guardar"), false);
     }
   });
 })();

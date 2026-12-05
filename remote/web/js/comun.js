@@ -13,9 +13,18 @@ function $(id) {
 
 function show(id, text, kind = "info") {
   const el = $(id);
+  el.hidden = true;
+  void el.offsetWidth; // reinicia la animación de entrada si el aviso cambia
   el.textContent = text;
   el.className = `aviso ${kind}`;
+  el.setAttribute("role", kind === "error" ? "alert" : "status");
   el.hidden = !text;
+}
+
+/** Marca un botón como ocupado mientras dura una acción. */
+function busy(btn, on) {
+  btn.disabled = on;
+  btn.setAttribute("aria-busy", on ? "true" : "false");
 }
 
 /** Solo rutas relativas de esta web (evita redirecciones abiertas). */

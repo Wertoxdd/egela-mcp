@@ -46,14 +46,17 @@
   }
 
   async function decidir(aprobar) {
+    busy(aprobar ? $("aprobar") : $("denegar"), true);
     $("aprobar").disabled = $("denegar").disabled = true;
     const res = aprobar
       ? await sb.auth.oauth.approveAuthorization(authId)
       : await sb.auth.oauth.denyAuthorization(authId);
     const url = res.data?.redirect_url || res.data?.redirect_to;
     if (res.error || !url) {
-      show("estado", "No se ha podido completar la autorización. Inténtalo de nuevo.", "error");
-      $("denegar").disabled = false;
+      show("estado", "No se ha podido completar la autorización. Vuelve a conectar desde tu asistente.", "error");
+      busy($("aprobar"), false);
+      busy($("denegar"), false);
+      if (!hostAllowed(redirect)) $("aprobar").disabled = true;
       return;
     }
     if (!hostAllowed(url)) {

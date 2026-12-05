@@ -4,47 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#fbfbf9">
 <title>Inicio · egela-mcp</title>
+<link rel="preload" href="fuentes/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<header>
-  <a href="index.html">egela-mcp</a>
-  <nav><a href="vincular.html">Vincular</a><a href="mis-datos.html">Mis datos</a><a href="privacidad.html">Privacidad</a></nav>
+<header class="cabecera">
+  <a class="marca" href="index.html">egela<span>-mcp</span></a>
+  <nav aria-label="Principal"><a href="vincular.html">Vincular</a><a href="mis-datos.html">Mis datos</a><a href="privacidad.html">Privacidad</a></nav>
 </header>
 <main>
-<h1>eGela en tu asistente de IA</h1>
-<p>Consulta los contenidos de tus asignaturas de eGela desde Claude, ChatGPT o Gemini: qué han subido, qué hay en cada tema, y lee los apuntes sin entrar en eGela.</p>
-<div class="aviso info">Solo lectura. Nunca te pedimos tu contraseña de eGela y tu token se guarda cifrado.</div>
+<h1>Tus asignaturas de eGela, en tu asistente</h1>
+<p class="entradilla">Pregunta qué han subido esta semana, qué hay en cada tema o pide un resumen de los apuntes, sin entrar en eGela.</p>
+<figure class="flujo">
+  <svg viewBox="0 0 600 130" role="img" aria-label="eGela envía tus contenidos a egela-mcp, y egela-mcp a tu asistente. En sentido contrario no viaja nada.">
+    <circle class="dato" r="5" cx="0" cy="0"/>
+    <path class="tramo" d="M 453 60 L 367 60 M 375 54 L 367 60 L 375 66"/>
+    <path class="tramo dos" d="M 233 60 L 147 60 M 155 54 L 147 60 L 155 66"/>
+    <g class="nodo n3"><rect x="455" y="38" width="130" height="44" rx="6"/><text x="520" y="60">eGela</text></g>
+    <g class="nodo n2 centro"><rect x="235" y="38" width="130" height="44" rx="6"/><text x="300" y="60">egela-mcp</text></g>
+    <g class="nodo"><rect x="15" y="38" width="130" height="44" rx="6"/><text x="80" y="60">Tu asistente</text></g>
+    <text class="pie-nodo" x="520" y="104">tus asignaturas</text>
+    <text class="pie-nodo" x="300" y="104">solo lectura</text>
+    <text class="pie-nodo" x="80" y="104">Claude, ChatGPT, Gemini</text>
+  </svg>
+  <figcaption>Los datos solo van en un sentido. Nada vuelve a eGela.</figcaption>
+</figure>
 
-<h2>1. Añade el conector</h2>
-<p>Dirección del servidor:</p>
-<p><code id="mcp-url">https://TU-PROYECTO.supabase.co/functions/v1/mcp</code></p>
-<ul>
-  <li><strong>Claude</strong> (web, escritorio y móvil): Configuración › Conectores › Añadir conector personalizado.</li>
-  <li><strong>ChatGPT</strong> (planes de pago): Configuración › Apps / Conectores › crear con la dirección anterior.</li>
-  <li><strong>Gemini</strong> (web): Configuración › Apps conectadas › añadir app propia.</li>
-  <li><strong>Claude Code</strong>: <code>claude mcp add --transport http egela &lt;dirección&gt;</code></li>
-</ul>
-<p>Te pedirá entrar con tu <strong>correo de la universidad</strong> (@ikasle.ehu.eus o @ehu.eus) y aprobar el acceso.</p>
-
-<h2>2. Vincula tu cuenta de eGela</h2>
-<ol>
-  <li>Instala la herramienta local: <code>pip install git+https://github.com/Wertoxdd/egela-mcp.git</code></li>
-  <li>Ejecuta <code>egela token</code>. Te pide usuario y contraseña <em>en tu ordenador</em>, obtiene el token directamente de eGela y lo copia al portapapeles. La contraseña no sale de tu PC.</li>
-  <li>Pégalo en <a href="vincular.html">Vincular</a>.</li>
+<h2>Cómo conectarlo</h2>
+<ol class="guia">
+  <li>
+    <h3>Añade el conector a tu asistente</h3>
+    <div class="direccion"><code id="mcp-url">https://TU-PROYECTO.supabase.co/functions/v1/mcp</code></div>
+    <ul class="clientes">
+      <li><strong>Claude</strong>: Configuración › Conectores › Añadir conector personalizado.</li>
+      <li><strong>ChatGPT</strong> (planes de pago): Configuración › Apps.</li>
+      <li><strong>Gemini</strong>: Configuración › Apps conectadas.</li>
+      <li><strong>Claude Code</strong>: <code>claude mcp add --transport http egela &lt;dirección&gt;</code></li>
+    </ul>
+  </li>
+  <li>
+    <h3>Entra con tu correo de la universidad</h3>
+    <p>Tu asistente abrirá esta web para que entres con tu correo <code>@ikasle.ehu.eus</code> o <code>@ehu.eus</code> y lo autorices.</p>
+  </li>
+  <li>
+    <h3>Vincula tu cuenta de eGela</h3>
+    <p>En tu ordenador, instala la herramienta y pide tu token. Tu contraseña se queda en tu PC: solo se envía a eGela.</p>
+    <p><code>pip install git+https://github.com/Wertoxdd/egela-mcp.git</code><br><code>egela token</code></p>
+    <p>El token queda copiado. Pégalo en <a href="vincular.html">Vincular</a>. La vinculación dura 30 días.</p>
+  </li>
 </ol>
-<p class="suave">La vinculación dura 30 días; después hay que volver a pegar el token.</p>
 
-<h2>Importante</h2>
+<h2>Antes de usarlo</h2>
 <ul>
-  <li>Tu token es el mismo que usa la app oficial de Moodle. Si lo revocas en eGela (<em>Preferencias › Claves de seguridad</em>), también se desconecta la app.</li>
-  <li>Lo que la IA lee de tus apuntes se envía a la empresa de esa IA.</li>
+  <li>Tu token es el mismo que usa la app oficial de Moodle. Si lo revocas en eGela (Preferencias › Claves de seguridad), la app también se desconecta.</li>
+  <li>Lo que tu asistente lee de los apuntes se envía a la empresa de ese asistente.</li>
 </ul>
 </main>
-<footer>
-  Proyecto de estudiantes, no oficial de la UPV/EHU. Solo lectura: no entrega tareas ni escribe en eGela.
-  · <a href="privacidad.html">Privacidad</a>
+<footer class="pie">
+  <p>Proyecto de estudiantes. No es un servicio oficial de la UPV/EHU. Solo lee: no entrega tareas ni escribe en eGela. <a href="privacidad.html">Privacidad</a></p>
 </footer>
 <script src="vendor/supabase-2.119.2.js"></script>
 <script src="config.js"></script>

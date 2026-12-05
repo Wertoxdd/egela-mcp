@@ -9,8 +9,9 @@ async function cargar() {
     const s = await api("");
     $("cuenta").textContent = s.email;
     $("vinculo").textContent = s.vinculado
-      ? `eGela vinculado${s.nombre ? ` (${s.nombre})` : ""}. Caduca el ${fecha(s.caduca)}.`
-      : "eGela no está vinculado.";
+      ? `Vinculada${s.nombre ? ` como ${s.nombre}` : ""}. Caduca el ${fecha(s.caduca)}.`
+      : "Sin vincular.";
+    $("vinculo").classList.toggle("activo", s.vinculado);
     $("desvincular").disabled = !s.vinculado;
   } catch (err) {
     show("estado", err.message, "error");
@@ -22,17 +23,21 @@ async function cargar() {
   await cargar();
 
   $("desvincular").addEventListener("click", async () => {
+    busy($("desvincular"), true);
     try {
       await api("/vinculo", "DELETE");
-      show("estado", "Token borrado del servidor.", "info");
-      await cargar();
+      show("estado", "Cuenta desvinculada. Tu token se ha borrado del servidor.", "info");
     } catch (err) {
       show("estado", err.message, "error");
     }
+    busy($("desvincular"), false);
+    await cargar();
   });
 
   $("sesiones").addEventListener("click", async () => {
+    busy($("sesiones"), true);
     const { error } = await sb.auth.signOut({ scope: "global" });
+    busy($("sesiones"), false);
     if (error) show("estado", error.message, "error");
     else location.replace("index.html");
   });
@@ -42,13 +47,14 @@ async function cargar() {
   });
 
   $("borrar").addEventListener("click", async () => {
-    $("borrar").disabled = true;
+    busy($("borrar"), true);
     try {
       await api("", "DELETE");
       await sb.auth.signOut({ scope: "local" });
       location.replace("index.html");
     } catch (err) {
       show("estado", err.message, "error");
+      busy($("borrar"), false);
     }
   });
 })();

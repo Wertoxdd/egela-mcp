@@ -8,15 +8,15 @@ $("form").addEventListener("submit", async (e) => {
     show("estado", "Usa tu correo de la UPV/EHU (@ikasle.ehu.eus o @ehu.eus).", "error");
     return;
   }
-  $("enviar").disabled = true;
+  busy($("enviar"), true);
   const next = safeNext(new URLSearchParams(location.search).get("next"));
   const { error } = await sb.auth.signInWithOtp({
     email,
     options: { emailRedirectTo: new URL(next, location.href).toString(), shouldCreateUser: true },
   });
-  $("enviar").disabled = false;
+  busy($("enviar"), false);
   if (error) show("estado", error.message, "error");
-  else show("estado", "Te hemos enviado un enlace. Ábrelo en este mismo navegador.", "info");
+  else show("estado", `Enlace enviado a ${email}. Ábrelo en este mismo navegador.`, "info");
 });
 
 // Si ya hay sesión (vuelta desde el enlace), continúa.
