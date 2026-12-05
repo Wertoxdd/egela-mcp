@@ -1,0 +1,52 @@
+name: Latido de Supabase
+
+# Evita que el plan gratuito pause los proyectos por inactividad (7 días).
+# Cada 3 días llama a la función `latido()` (solo devuelve 1) de los dos proyectos.
+# Si falla, GitHub te avisa por correo: suele significar que un proyecto se ha pausado.
+#
+# Secretos necesarios (Settings › Secrets and variables › Actions):
+#   SUPABASE_PRINCIPAL_URL   https://TU-REF-PRINCIPAL.supabase.co
+#   SUPABASE_PRINCIPAL_KEY   clave publicable del proyecto principal
+#   SUPABASE_EXTRACTOR_URL   https://TU-REF-EXTRACTOR.supabase.co
+#   SUPABASE_EXTRACTOR_KEY   clave publicable del proyecto extractor
+# Solo claves publicables: son públicas por diseño y no dan acceso a datos.
+
+on:
+  schedule:
+    - cron: "17 7 */3 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  latido:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Llamar a latido() en los dos proyectos
+        env:
+          P_URL: ${{ secrets.SUPABASE_PRINCIPAL_URL }}
+          P_KEY: ${{ secrets.SUPABASE_PRINCIPAL_KEY }}
+          E_URL: ${{ secrets.SUPABASE_EXTRACTOR_URL }}
+          E_KEY: ${{ secrets.SUPABASE_EXTRACTOR_KEY }}
+        run: |
+          set -u
+          fallos=0
+          latido() {
+            nombre="$1"; url="$2"; key="$3"
+            if [ -z "$url" ] || [ -z "$key" ]; then
+              echo "::warning::$nombre: faltan los secretos; se omite (configúralos al desplegar)."
+              return 0
+            fi
+            respuesta=$(curl -sS --max-time 30 --retry 2 -X POST "${url%/}/rest/v1/rpc/latido" \
+              -H "apikey: $key" -H "Content-Type: application/json" -d '{}' || true)
+            if [ "$respuesta" = "1" ]; then
+              echo "$nombre: OK"
+            else
+              echo "::error::$nombre no responde. Puede estar pausado: restáuralo en supabase.com/dashboard."
+              fallos=$((fallos + 1))
+            fi
+          }
+          latido "Proyecto principal" "$P_URL" "$P_KEY"
+          latido "Extractor" "$E_URL" "$E_KEY"
+          exit $fallos

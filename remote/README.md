@@ -66,6 +66,7 @@ npx supabase login
 npx supabase link --project-ref TU-REF-EXTRACTOR
 python -c "import secrets; print(secrets.token_urlsafe(48))"   # copia el resultado: EXTRACTOR_SECRET
 npx supabase secrets set EXTRACTOR_SECRET=EL-SECRETO-GENERADO
+npx supabase db push        # solo crea la función latido() (ver paso 10)
 npx supabase functions deploy extract
 ```
 
@@ -189,7 +190,28 @@ Dirección del servidor: `https://TU-REF-PRINCIPAL.supabase.co/functions/v1/mcp`
 
 Flujo: entrar con el correo de la EHU, autorizar, pedir "lista mis asignaturas", seguir el enlace para vincular y pegar el token de `egela token`.
 
-### 10. Antes de abrirlo a más gente
+### 10. Latido para que no se pausen
+
+En el plan gratuito, Supabase pausa los proyectos con poca actividad de base de datos durante 7 días. El extractor se pausaría aunque se use, porque sus funciones no tocan la base de datos, y el principal se pausaría en vacaciones.
+
+El workflow `.github/workflows/latido.yml` llama cada 3 días a `latido()` en los dos proyectos. Esa función solo devuelve `1`: no lee ni escribe ninguna tabla.
+
+1. En GitHub: *Settings › Secrets and variables › Actions › New repository secret*. Crea estos cuatro:
+
+   | Secreto | Valor |
+   |---|---|
+   | `SUPABASE_PRINCIPAL_URL` | `https://TU-REF-PRINCIPAL.supabase.co` |
+   | `SUPABASE_PRINCIPAL_KEY` | clave publicable del principal |
+   | `SUPABASE_EXTRACTOR_URL` | `https://TU-REF-EXTRACTOR.supabase.co` |
+   | `SUPABASE_EXTRACTOR_KEY` | clave publicable del extractor |
+
+   Son claves publicables, públicas por diseño. **Nunca pongas aquí la clave secreta ni un token personal de Supabase.**
+
+2. En *Actions › Latido de Supabase › Run workflow*, lánzalo a mano una vez. Los dos proyectos deben salir como `OK`.
+
+Si un día falla, GitHub te avisa por correo. Normalmente significa que un proyecto se ha pausado: restáuralo en el panel con *Restore project*. Supabase no publica qué cuenta exactamente como actividad suficiente, así que el latido reduce mucho el riesgo, pero no lo elimina. La única garantía es el plan de pago.
+
+### 11. Antes de abrirlo a más gente
 
 - [ ] La prueba de viabilidad ha salido bien y la función `prueba` está borrada.
 - [ ] Busca un trozo de tu token en *Logs* de las funciones: no debe aparecer.
@@ -214,6 +236,8 @@ Las vinculaciones nuevas usan la 2. Como todas caducan a los 30 días, pasado es
 1. En el *SQL Editor*: `delete from private.egela_links;`
 2. Rota la clave (quita la antigua al momento).
 3. Escribe a los usuarios (`select email from auth.users;`) pidiéndoles que revoquen su token en eGela: *Preferencias › Claves de seguridad*.
+
+**Si un proyecto se pausa:** entra en el panel, ábrelo y pulsa *Restore project*. Vuelve con los datos, las funciones y los secretos tal como estaban. La caducidad de 30 días se comprueba en cada petición, así que ningún token caducado se usa aunque la limpieza diaria no haya corrido durante la pausa.
 
 **Si la universidad pide cerrarlo:** borra las funciones y `delete from private.egela_links; delete from auth.users;`.
 

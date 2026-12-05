@@ -8,5 +8,5 @@ pg_ctl -D "$DIR" -o "-k $DIR -p 54329 -c listen_addresses=''" -l "$DIR/log" star
 P="psql -h $DIR -p 54329 -U postgres -v ON_ERROR_STOP=1 -q"
 HERE=$(cd "$(dirname "$0")" && pwd)
 $P -f "$HERE/stubs.sql"
-sed 's/^create extension if not exists pg_cron;/-- pg_cron simulado en stubs.sql/' "$HERE/../../supabase/migrations/"*.sql | $P
+for f in "$HERE/../../supabase/migrations/"*.sql; do sed "s/^create extension if not exists pg_cron;/-- pg_cron simulado en stubs.sql/" "$f" | $P; done
 $P -f "$HERE/test_rls.sql"

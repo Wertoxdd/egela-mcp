@@ -103,3 +103,13 @@ end $$;
 do $$ begin if not exists (select 1 from cron.job where jobname = 'egela-limpieza') then raise exception 'FALLO: sin limpieza'; end if; end $$;
 
 select 'TODAS LAS PRUEBAS SQL OK' as resultado;
+
+-- Latido: solo devuelve 1 y lo puede llamar anon
+set role anon;
+do $$ begin if public.latido() <> 1 then raise exception 'FALLO: latido'; end if; end $$;
+do $$ begin
+  begin perform 1 from private.egela_links; raise exception 'FALLO: anon accede a private';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+select 'LATIDO OK' as resultado;
