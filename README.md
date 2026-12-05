@@ -1,0 +1,95 @@
+# egela-mcp
+
+Conector MCP **de solo lectura** para [eGela](https://egela.ehu.eus), el Moodle de la UPV/EHU.
+
+Permite que Claude Desktop consulte y lea los contenidos de tus asignaturas. Solo descarga archivos cuando lo pides con `/egela-download`.
+
+## Qué hace
+
+| Herramienta | Qué hace |
+|---|---|
+| `listar_asignaturas` | Tus asignaturas, con su id |
+| `ver_contenidos` | Secciones, archivos y enlaces de una asignatura |
+| `novedades` | Archivos nuevos o modificados desde una fecha |
+| `buscar` | Archivos por nombre o sección |
+| `leer_documento` | Texto de un PDF, DOCX, PPTX o archivo de texto, **en memoria** |
+| `descargar` | Guarda archivos en tu carpeta; solo con `/egela-download` |
+
+No entrega tareas, no escribe en foros y no envía mensajes.
+
+## Instalación (Windows)
+
+Necesitas Python 3.10 o superior.
+
+```powershell
+git clone https://github.com/Wertoxdd/egela-mcp.git
+cd egela-mcp
+python -m venv .venv
+.venv\Scripts\activate
+pip install -e .
+```
+
+## Iniciar sesión
+
+```powershell
+egela login
+egela estado
+```
+
+Te pide tu usuario LDAP y tu contraseña.
+
+- La contraseña **no se guarda**: solo sirve para obtener un token.
+- El token se guarda en el **Administrador de credenciales de Windows**.
+- `egela logout` lo borra del PC. Para revocarlo en eGela: *Preferencias > Claves de seguridad*.
+
+## Conectarlo a Claude Desktop
+
+Edita `%APPDATA%\Claude\claude_desktop_config.json` y añade, con la ruta de tu carpeta:
+
+```json
+{
+  "mcpServers": {
+    "egela": {
+      "command": "C:\\ruta\\a\\egela-mcp\\.venv\\Scripts\\egela.exe",
+      "args": ["serve"],
+      "env": {
+        "EGELA_DOWNLOAD_DIR": "C:\\Users\\TU_USUARIO\\Documents\\eGela"
+      }
+    }
+  }
+}
+```
+
+Reinicia Claude Desktop.
+
+**Recomendado:** en la configuración del conector, deja la herramienta `descargar` en **pedir aprobación**. Así nada se descarga sin que lo confirmes.
+
+## `/egela-download`
+
+La carpeta `skills/egela-download` contiene la skill. Comprímela en un ZIP y súbela en Claude Desktop, en *Configuración > Capacidades > Skills*.
+
+Ejemplos:
+
+- `/egela-download los apuntes del tema 3 de Redes`
+- `/egela-download toda la asignatura de Bases de Datos`
+
+Los archivos se guardan en `eGela/<Asignatura>/<NN - Sección>/`. Nunca se sobrescribe nada: si ya existe un archivo distinto con el mismo nombre, la copia nueva se guarda al lado con la fecha.
+
+## Ejemplos de preguntas
+
+- "¿Qué han subido esta semana en eGela?"
+- "Enséñame los contenidos de Estructuras de Datos."
+- "Resúmeme el PDF del tema 2 de Redes."
+
+## Limitaciones
+
+- Los PDF escaneados no tienen texto extraíble (no hay OCR).
+- `buscar` busca por nombres, no dentro de los documentos.
+- Lo que Claude lee se envía a Claude: es material de tus profesores, tenlo en cuenta.
+
+## Desarrollo
+
+```powershell
+pip install -e ".[dev]"
+pytest
+```
