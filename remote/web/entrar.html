@@ -23,14 +23,23 @@
   <li><b>Vincular</b>tu cuenta de eGela</li>
 </ol>
 <h1>Entra con tu correo de la EHU</h1>
-<p class="entradilla">Te enviamos un enlace. No hay contraseña que recordar.</p>
+<p class="entradilla">Te enviamos un código de 6 dígitos. No hay contraseña que recordar.</p>
 <div id="estado" class="aviso" hidden></div>
 <form id="form" autocomplete="on">
   <label for="email">Correo de la UPV/EHU</label>
   <input id="email" type="email" required placeholder="usuario@ikasle.ehu.eus" autocomplete="email">
-  <div class="acciones"><button type="submit" id="enviar">Enviar enlace</button></div>
+  <div class="acciones"><button type="submit" id="enviar">Enviarme el código</button></div>
 </form>
-<p class="suave">Solo se admiten correos @ikasle.ehu.eus y @ehu.eus.</p>
+<form id="form-codigo" hidden autocomplete="off">
+  <label for="codigo">Código de 6 dígitos</label>
+  <input id="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required class="codigo">
+  <div class="acciones">
+    <button type="submit" id="verificar">Entrar</button>
+    <button type="button" id="otro-correo" class="secundario">Usar otro correo</button>
+  </div>
+  <p class="suave">¿No llega? Mira en spam o en cuarentena del correo de la EHU. Puede tardar un par de minutos.</p>
+</form>
+<p class="suave" id="nota-dominios">Solo se admiten correos @ikasle.ehu.eus y @ehu.eus.</p>
 </main>
 <footer class="pie">
   <p>Proyecto de estudiantes. No es un servicio oficial de la UPV/EHU. Solo lee: no entrega tareas ni escribe en eGela. <a href="privacidad.html">Privacidad</a></p>

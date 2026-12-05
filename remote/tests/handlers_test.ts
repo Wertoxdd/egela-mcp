@@ -1,7 +1,7 @@
 import { exportJWK, generateKeyPair, SignJWT } from "npm:jose@6.2.18";
 import { assert, assertEquals, assertNotIncludes, assertRejects, assertStringIncludes } from "./assert.ts";
 import { AuthFailure, verifyCaller } from "../supabase/functions/_shared/auth.ts";
-import { createMcpHandler, type McpDeps } from "../supabase/functions/_shared/mcp_handler.ts";
+import { avisoCaducidad, createMcpHandler, type McpDeps } from "../supabase/functions/_shared/mcp_handler.ts";
 import { createCuentaHandler, type CuentaDeps, sameIdentity } from "../supabase/functions/_shared/cuenta_handler.ts";
 import type { ExtractResult } from "../supabase/functions/_shared/extract_client.ts";
 import { fakeEgela, TOKEN } from "./fake_egela.ts";
@@ -76,7 +76,7 @@ function mcpDeps(over: Partial<McpDeps> = {}): McpDeps & { deleted: string[]; ex
   return Object.assign(state, {
     verify: verify("oauth"),
     allow: async () => true,
-    loadToken: async () => TOKEN,
+    loadToken: async () => ({ token: TOKEN, expiresAt: new Date(Date.now() + 20 * 86_400_000) }),
     deleteLink: async (u: string) => void state.deleted.push(u),
     extractor,
     fetchImpl: impl,
@@ -303,4 +303,20 @@ Deno.test("cuenta: la comprobación previa (CORS) permite las cabeceras que env�
   assertEquals(pre.status, 204);
   const allowed = (pre.headers.get("access-control-allow-headers") ?? "").split(",").map((h) => h.trim());
   for (const h of ["authorization", "apikey", "content-type"]) assert(allowed.includes(h), `falta ${h}`);
+});
+
+
+Deno.test("mcp: avisa cuando la vinculación está a punto de caducar", async () => {
+  const pronto = mcpDeps({ loadToken: async () => ({ token: TOKEN, expiresAt: new Date(Date.now() + 3 * 86_400_000) }) });
+  const text = await callTool(createMcpHandler(pronto), await jwt({ client_id: "c" }), "listar_asignaturas");
+  assertStringIncludes(text, "caduca en 3 días");
+  assertStringIncludes(text, `${WEB}/vincular.html`);
+  const lejos = await callTool(createMcpHandler(mcpDeps()), await jwt({ client_id: "c" }), "listar_asignaturas");
+  assertNotIncludes(lejos, "caduca");
+});
+
+Deno.test("avisoCaducidad: menos de un día y fuera de plazo", () => {
+  const now = Date.now();
+  assertStringIncludes(avisoCaducidad(new Date(now + 3_600_000), WEB, now), "menos de un día");
+  assertEquals(avisoCaducidad(new Date(now + 10 * 86_400_000), WEB, now), "");
 });

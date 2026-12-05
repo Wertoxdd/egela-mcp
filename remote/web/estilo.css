@@ -713,3 +713,68 @@ html.visible {
 .otro-sistema[open] summary {
   margin-bottom: 0.75rem;
 }
+
+/* Código de acceso de 6 dígitos */
+input.codigo {
+  max-width: 12rem;
+  font-size: var(--t-3);
+  letter-spacing: 0.35em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pantalla de cuenta vinculada */
+.listo {
+  border: 1px solid var(--linea);
+  border-left: 3px solid var(--hoja);
+  border-radius: 8px;
+  background: #fff;
+  padding: 1.5rem;
+  max-width: 36rem;
+  margin-bottom: var(--ritmo);
+  animation: entrar 0.45s var(--curva);
+}
+
+.listo[hidden] {
+  display: none;
+}
+
+.listo h2 {
+  margin-top: 0;
+  color: var(--hoja);
+}
+
+/* Ejemplos de preguntas */
+.ejemplos {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--ritmo);
+  max-width: 36rem;
+}
+
+.ejemplos li {
+  padding: 0.6rem 0.9rem;
+  margin-bottom: 0.5rem;
+  background: var(--hoja-clara);
+  border-radius: 6px;
+}
+
+/* Enlace con aspecto de botón */
+a.boton {
+  display: inline-block;
+  font-weight: 650;
+  padding: 0.7rem 1.2rem;
+  border-radius: 6px;
+  border: 1.5px solid var(--hoja);
+  background: var(--hoja);
+  color: #fff;
+  text-decoration: none;
+}
+
+a.boton:hover {
+  background: #245a40;
+}
+
+a.boton[hidden] {
+  display: none;
+}

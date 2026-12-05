@@ -9,7 +9,7 @@ import { safeMessage } from "./redact.ts";
 export interface McpDeps {
   verify(req: Request): Promise<Caller>;
   allow(userId: string): Promise<boolean>; // límites de peticiones
-  loadToken(userId: string): Promise<string | null>;
+  loadToken(userId: string): Promise<{ token: string; expiresAt: Date } | null>;
   deleteLink(userId: string): Promise<void>;
   extractor: Extractor;
   fetchImpl?: typeof fetch;
@@ -34,6 +34,16 @@ function json(body: unknown, status = 200, extra: Record<string, string> = {}): 
     status,
     headers: { "content-type": "application/json", ...SECURITY_HEADERS, ...extra },
   });
+}
+
+/** A partir de cuántos días restantes se avisa de la caducidad. */
+export const AVISO_DIAS = 5;
+
+export function avisoCaducidad(expiresAt: Date, webUrl: string, now = Date.now()): string {
+  const dias = Math.ceil((expiresAt.getTime() - now) / 86_400_000);
+  if (dias > AVISO_DIAS) return "";
+  const cuando = dias <= 1 ? "en menos de un día" : `en ${dias} días`;
+  return `\n\n(Aviso para el usuario: su vinculación con eGela caduca ${cuando}. Puede renovarla aquí: ${webUrl}/vincular.html)`;
 }
 
 export function createMcpHandler(d: McpDeps): (req: Request) => Promise<Response> {
@@ -95,15 +105,17 @@ function buildServer(d: McpDeps, caller: Caller): McpServer {
 
   let tools: Tools | null = null;
   let notLinked = false;
+  let aviso = "";
 
   async function getTools(): Promise<Tools | null> {
     if (tools || notLinked) return tools;
-    const token = await d.loadToken(caller.userId);
-    if (!token) {
+    const link = await d.loadToken(caller.userId);
+    if (!link) {
       notLinked = true;
       return null;
     }
-    tools = new Tools(new EgelaClient(token, d.fetchImpl), d.extractor);
+    aviso = avisoCaducidad(link.expiresAt, d.webUrl);
+    tools = new Tools(new EgelaClient(link.token, d.fetchImpl), d.extractor);
     return tools;
   }
 
@@ -112,7 +124,7 @@ function buildServer(d: McpDeps, caller: Caller): McpServer {
     try {
       const t = await getTools();
       text = t
-        ? await fn(t)
+        ? (await fn(t)) + aviso
         : `Tu cuenta de eGela no está vinculada o la vinculación ha caducado (duran 30 días). ` +
           `Vincúlala aquí y vuelve a intentarlo: ${d.webUrl}/vincular.html`;
     } catch (err) {

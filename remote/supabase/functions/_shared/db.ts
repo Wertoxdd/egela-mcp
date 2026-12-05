@@ -51,21 +51,27 @@ export async function getLinkInfo(userId: string, conn?: Sql): Promise<LinkInfo 
   }, conn);
 }
 
-/** Devuelve el token descifrado o null si no hay vinculación vigente. */
-export async function loadToken(ring: Keyring, userId: string, conn?: Sql): Promise<string | null> {
+export interface LoadedLink {
+  token: string;
+  expiresAt: Date;
+}
+
+/** Devuelve el token descifrado y su caducidad, o null si no hay vinculación vigente. */
+export async function loadToken(ring: Keyring, userId: string, conn?: Sql): Promise<LoadedLink | null> {
   const row = await asUser(userId, async (tx) => {
     const [r] = await tx`
       update private.egela_links set last_used_at = now()
       where user_id = ${userId} and expires_at > now()
-      returning ciphertext, iv, key_version`;
+      returning ciphertext, iv, key_version, expires_at`;
     return r;
   }, conn);
   if (!row) return null;
-  return await openToken(ring, userId, {
+  const token = await openToken(ring, userId, {
     ciphertext: new Uint8Array(row.ciphertext),
     iv: new Uint8Array(row.iv),
     keyVersion: row.key_version,
   });
+  return { token, expiresAt: new Date(row.expires_at) };
 }
 
 export class AlreadyLinkedElsewhere extends Error {}

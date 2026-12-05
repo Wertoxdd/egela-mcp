@@ -24,6 +24,16 @@ enable_anonymous_sign_ins = false
 enable_signup = true
 enable_confirmations = false
 otp_expiry = 900
+otp_length = 6
+
+# El correo de acceso lleva un código de 6 dígitos y también el enlace.
+[auth.email.template.magic_link]
+subject = "Tu código de egela-mcp"
+content_path = "./supabase/templates/acceso.html"
+
+[auth.email.template.confirmation]
+subject = "Tu código de egela-mcp"
+content_path = "./supabase/templates/acceso.html"
 
 [auth.rate_limit]
 email_sent = 10

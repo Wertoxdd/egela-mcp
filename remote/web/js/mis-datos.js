@@ -8,10 +8,13 @@ async function cargar() {
   try {
     const s = await api("");
     $("cuenta").textContent = s.email;
+    const dias = s.caduca ? Math.ceil((new Date(s.caduca) - Date.now()) / 86400000) : 0;
     $("vinculo").textContent = s.vinculado
-      ? `Vinculada${s.nombre ? ` como ${s.nombre}` : ""}. Caduca el ${fecha(s.caduca)}.`
+      ? `Vinculada${s.nombre ? ` como ${s.nombre}` : ""}. Caduca el ${fecha(s.caduca)} (${dias <= 1 ? "en menos de un día" : `dentro de ${dias} días`}).`
       : "Sin vincular.";
     $("vinculo").classList.toggle("activo", s.vinculado);
+    $("renovar").hidden = s.vinculado && dias > 5;
+    $("renovar").textContent = s.vinculado ? "Renovar ahora" : "Vincular mi cuenta";
     $("desvincular").disabled = !s.vinculado;
   } catch (err) {
     show("estado", err.message, "error");
