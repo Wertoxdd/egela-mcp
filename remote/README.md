@@ -53,6 +53,21 @@ Este repo ya está preparado para el despliegue de Wertoxdd: proyecto `eGela MCP
 
 La web en GitHub Pages no admite cabeceras propias: la CSP va en una etiqueta `meta` y la protección contra marcos se hace con `js/marco.js`.
 
+## Correo propio (para muchos usuarios)
+
+El correo por defecto de Supabase envía muy pocos correos por hora y no permite cambiar la plantilla. Con un SMTP propio entra cualquier alumno y el correo trae un código de 6 dígitos.
+
+Opción gratuita y sencilla: **una cuenta de Gmail dedicada** (por ejemplo, `egelamcp@gmail.com`; unos 500 correos al día).
+
+1. Crea la cuenta, activa la **verificación en dos pasos** y genera una **contraseña de aplicación** en *Cuenta de Google › Seguridad › Contraseñas de aplicaciones*.
+2. En Supabase (proyecto eGela MCP): *Authentication › Emails › SMTP Settings › Enable custom SMTP*:
+   - Sender email: la cuenta de Gmail. Sender name: `egela-mcp`.
+   - Host: `smtp.gmail.com`. Port: `465`. Username: la cuenta de Gmail. Password: la contraseña de aplicación.
+   La contraseña se escribe solo en el panel de Supabase: no la pongas en el repo ni en ningún chat.
+3. Desde `remote`: `npx --yes supabase@latest config push --project-ref zlseavlewrvfqamfjrpm`. Activa la plantilla con código y sube el límite a 100 correos por hora.
+
+La página de entrar acepta el código y el enlace, así que funciona antes y después de este cambio.
+
 ## Despliegue paso a paso (genérico)
 
 Necesitas: una cuenta de **Supabase**, una de **Netlify** (o Cloudflare Pages), **Node.js** (para `npx supabase`) y Python con la versión local de `egela` instalada.
@@ -212,7 +227,7 @@ En el plan gratuito, Supabase pausa los proyectos con poca actividad de base de 
 
 El workflow `.github/workflows/latido.yml` llama cada 3 días a `latido()` en los dos proyectos. Esa función solo devuelve `1`: no lee ni escribe ninguna tabla.
 
-1. En GitHub: *Settings › Secrets and variables › Actions › New repository secret*. Crea estos cuatro:
+1. En este repo ya no hace falta: el workflow lleva las URL y claves publicables de los dos proyectos. Para otro despliegue, en GitHub: *Settings › Secrets and variables › Actions › New repository secret*, crea estos cuatro:
 
    | Secreto | Valor |
    |---|---|

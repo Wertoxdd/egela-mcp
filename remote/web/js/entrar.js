@@ -31,7 +31,25 @@ $("form").addEventListener("submit", async (e) => {
   show("estado", "");
   $("correo-enviado").textContent = correo;
   enviado(true);
+  $("codigo").focus();
 });
+
+// Código de 6 dígitos (si el correo lo trae): al escribir el sexto se comprueba solo.
+$("codigo").addEventListener("input", async (e) => {
+  e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6);
+  if (e.target.value.length !== 6) return;
+  e.target.disabled = true;
+  const { error } = await sb.auth.verifyOtp({ email: $("correo-enviado").textContent, token: e.target.value, type: "email" });
+  e.target.disabled = false;
+  if (error) {
+    e.target.value = "";
+    show("estado", "El código no es correcto o ha caducado. Revísalo o pide otro correo.", "error");
+    e.target.focus();
+    return;
+  }
+  location.replace(next);
+});
+$("form-codigo").addEventListener("submit", (e) => e.preventDefault());
 
 $("otro-correo").addEventListener("click", () => {
   enviado(false);

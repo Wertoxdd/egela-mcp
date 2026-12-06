@@ -24,19 +24,22 @@ enable_anonymous_sign_ins = false
 enable_signup = true
 enable_confirmations = false
 otp_expiry = 900
+otp_length = 6
 
-# Plantilla con código de 6 dígitos: supabase/templates/acceso.html.
-# El plan gratuito no permite cambiar plantillas con el correo por defecto de Supabase.
-# Para activarla, configura un SMTP propio y descomenta esto:
-# [auth.email.template.magic_link]
-# subject = "Tu código de egela-mcp"
-# content_path = "./supabase/templates/acceso.html"
-# [auth.email.template.confirmation]
-# subject = "Tu código de egela-mcp"
-# content_path = "./supabase/templates/acceso.html"
+# Correo de acceso con código de 6 dígitos y enlace. REQUIERE un SMTP propio configurado
+# en el panel (Authentication › Emails › SMTP Settings): el plan gratuito no permite
+# cambiar plantillas con el correo por defecto de Supabase.
+[auth.email.template.magic_link]
+subject = "Tu código de egela-mcp"
+content_path = "./supabase/templates/acceso.html"
+
+[auth.email.template.confirmation]
+subject = "Tu código de egela-mcp"
+content_path = "./supabase/templates/acceso.html"
 
 [auth.rate_limit]
-email_sent = 10
+# Correos de acceso por hora para todo el proyecto (con SMTP propio).
+email_sent = 100
 
 # Solo enlace mágico al correo de la universidad: ningún proveedor externo.
 [auth.external.github]

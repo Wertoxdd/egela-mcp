@@ -4,12 +4,10 @@ name: Latido de Supabase
 # Cada 3 días llama a la función `latido()` (solo devuelve 1) de los dos proyectos.
 # Si falla, GitHub te avisa por correo: suele significar que un proyecto se ha pausado.
 #
-# Secretos necesarios (Settings › Secrets and variables › Actions):
-#   SUPABASE_PRINCIPAL_URL   https://TU-REF-PRINCIPAL.supabase.co
-#   SUPABASE_PRINCIPAL_KEY   clave publicable del proyecto principal
-#   SUPABASE_EXTRACTOR_URL   https://TU-REF-EXTRACTOR.supabase.co
-#   SUPABASE_EXTRACTOR_KEY   clave publicable del proyecto extractor
-# Solo claves publicables: son públicas por diseño y no dan acceso a datos.
+# Usa las URL y claves PUBLICABLES de los proyectos de este despliegue (públicas por diseño:
+# la del principal ya está en remote/web/config.js y no dan acceso a datos).
+# Para otro despliegue, defínelas como secretos del repo con estos nombres:
+#   SUPABASE_PRINCIPAL_URL, SUPABASE_PRINCIPAL_KEY, SUPABASE_EXTRACTOR_URL, SUPABASE_EXTRACTOR_KEY
 
 on:
   schedule:
@@ -25,10 +23,10 @@ jobs:
     steps:
       - name: Llamar a latido() en los dos proyectos
         env:
-          P_URL: ${{ secrets.SUPABASE_PRINCIPAL_URL }}
-          P_KEY: ${{ secrets.SUPABASE_PRINCIPAL_KEY }}
-          E_URL: ${{ secrets.SUPABASE_EXTRACTOR_URL }}
-          E_KEY: ${{ secrets.SUPABASE_EXTRACTOR_KEY }}
+          P_URL: ${{ secrets.SUPABASE_PRINCIPAL_URL || 'https://zlseavlewrvfqamfjrpm.supabase.co' }}
+          P_KEY: ${{ secrets.SUPABASE_PRINCIPAL_KEY || 'sb_publishable_u_T37NK3A8lXRZy9Zk7-Vw_LPOuUH7B' }}
+          E_URL: ${{ secrets.SUPABASE_EXTRACTOR_URL || 'https://edyyjwbsyzbxrvjrhsdr.supabase.co' }}
+          E_KEY: ${{ secrets.SUPABASE_EXTRACTOR_KEY || 'sb_publishable_XdxEAij6tEQZBzyUBQD7SA_GKsRJYp8' }}
         run: |
           set -u
           fallos=0
