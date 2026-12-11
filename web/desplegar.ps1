@@ -2,7 +2,8 @@
 #   powershell -ExecutionPolicy Bypass -File .\web\desplegar.ps1
 # Los secretos se generan aquí, se suben a Vercel y no se muestran ni se guardan en ningún archivo.
 
-$ErrorActionPreference = "Stop"
+# "Continue": en PowerShell 5.1, "Stop" convierte cualquier aviso de npx en error. Se comprueba $LASTEXITCODE.
+$ErrorActionPreference = "Continue"
 function Paso($t) { Write-Host "`n== $t" -ForegroundColor Cyan }
 function Fallo($t) { Write-Host $t -ForegroundColor Red; exit 1 }
 function Secreto([int]$n) {
@@ -42,7 +43,7 @@ npx --yes $vercel link --yes --project egela-mcp
 if ($LASTEXITCODE -ne 0) { Fallo "No se pudo crear o enlazar el proyecto en Vercel." }
 
 Paso "4/6 Base de datos Neon"
-npx --yes $vercel env ls production 2>$null | Select-String -Quiet "DATABASE_URL" | Tee-Object -Variable tieneBd | Out-Null
+$tieneBd = (npx --yes $vercel env ls production 2>$null | Out-String) -match "DATABASE_URL"
 if (-not $tieneBd) {
   npx --yes $vercel integration add neon
   if ($LASTEXITCODE -ne 0) {
