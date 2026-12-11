@@ -1,0 +1,47 @@
+---
+import Base from "../layouts/Base.astro";
+import EntrarEgela from "../components/EntrarEgela.astro";
+import { COOKIE_SESSION, oauthDeps } from "../lib/server.ts";
+
+const token = Astro.cookies.get(COOKIE_SESSION)?.value;
+const d = oauthDeps();
+const userId = token ? await d.db.verifySession(token) : null;
+const link = userId ? await d.db.loadLink(userId) : null;
+const dias = link ? Math.max(0, Math.ceil((link.expiresAt.getTime() - Date.now()) / 86_400_000)) : 0;
+const fmt = (x: Date) => x.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Madrid" });
+---
+<Base title="Mis datos" actual="mis-datos">
+  {!userId ? (
+    <>
+      <h1>Mis datos</h1>
+      <p class="entradilla">Entra con tu usuario de eGela para ver tu conexión, renovarla o borrarla. Entrar también renueva la conexión 30 días.</p>
+      <EntrarEgela endpoint="/api/entrar" boton="Entrar" />
+    </>
+  ) : (
+    <>
+      <h1>Mis datos</h1>
+      {link ? (
+        <p class="estado-cuenta activo">Conexión con eGela activa hasta el <strong>{fmt(link.expiresAt)}</strong> ({dias} {dias === 1 ? "día" : "días"}).</p>
+      ) : (
+        <p class="estado-cuenta">No tienes ninguna conexión activa con eGela. Vuelve a añadir el conector en tu asistente para crear una.</p>
+      )}
+      <div class="aviso" role="status" data-estado hidden></div>
+
+      <section class="bloque" aria-labelledby="t-desc">
+        <h2 id="t-desc">Desconectar eGela</h2>
+        <p>Borra el permiso de eGela del servidor y desconecta tus asistentes. Tus asignaturas no se tocan.</p>
+        <div class="acciones"><button type="button" class="secundario" data-accion="desvincular">Desconectar</button></div>
+      </section>
+
+      <section class="bloque peligro" aria-labelledby="t-borrar">
+        <h2 id="t-borrar">Borrar todos mis datos</h2>
+        <p>Elimina tu cuenta de este servicio por completo. Escribe <strong>BORRAR</strong> para confirmarlo.</p>
+        <label for="confirmar">Confirmación</label>
+        <input id="confirmar" type="text" autocomplete="off" />
+        <div class="acciones"><button type="button" class="peligro" data-accion="borrar">Borrar todo</button></div>
+      </section>
+      <p class="suave"><a href="#" data-accion="salir">Cerrar sesión en esta web</a></p>
+      <script src="../scripts/mis-datos.ts"></script>
+    </>
+  )}
+</Base>

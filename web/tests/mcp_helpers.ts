@@ -1,5 +1,5 @@
 import { createMcpHandler, type McpDeps } from "../src/lib/mcp.ts";
-import type { ExtractResult } from "../src/lib/extract.ts";
+import type { Result as ExtractResult } from "../src/lib/extract.ts";
 import { fakeEgela, TOKEN } from "./fake_egela.ts";
 
 export const BASE_URL = "https://egela-mcp.vercel.app";

@@ -1,0 +1,34 @@
+---
+// Formulario de acceso con eGela. La contraseña va del navegador a egela.ehu.eus;
+// a este servidor solo llega el token que devuelve eGela.
+interface Props { endpoint: string; transaction?: string; boton: string; }
+const { endpoint, transaction = "", boton } = Astro.props;
+const cmdWin = `$u = Read-Host "Usuario de eGela"; $s = Read-Host "Contraseña de eGela" -AsSecureString; $p = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($s)); try { $r = Invoke-RestMethod -Method Post -Uri "https://egela.ehu.eus/login/token.php" -Body @{username=$u; password=$p; service="moodle_mobile_app"} } catch { $r = $null; Write-Host "No se pudo conectar con eGela." -ForegroundColor Red }; $p = $null; if ($r.token) { $r.token | Set-Clipboard; Write-Host "Listo: token copiado. Vuelve a la página y pégalo." -ForegroundColor Green } elseif ($r) { Write-Host "Usuario o contraseña de eGela incorrectos." -ForegroundColor Red }`;
+const cmdMac = `read -p "Usuario de eGela: " u; read -s -p "Contraseña de eGela: " p; echo; curl -s https://egela.ehu.eus/login/token.php --data-urlencode "username=$u" --data-urlencode "password=$p" -d service=moodle_mobile_app | python3 -c 'import json,sys; d=json.load(sys.stdin); t=d.get("token"); print(t, end="") if t else sys.exit("Usuario o contraseña de eGela incorrectos.")' | pbcopy && echo "Listo: token copiado."; unset p`;
+---
+<div class="entrar-egela" data-endpoint={endpoint} data-transaction={transaction}>
+  <div class="aviso" role="alert" data-estado hidden></div>
+  <form data-form-login autocomplete="on">
+    <label for="usuario">Usuario de eGela</label>
+    <input id="usuario" name="usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="100" />
+    <label for="clave">Contraseña</label>
+    <input id="clave" name="clave" type="password" autocomplete="current-password" required maxlength="200" />
+    <div class="acciones"><button type="submit">{boton}</button></div>
+  </form>
+  <p class="suave">Tu navegador envía la contraseña directamente a <code>egela.ehu.eus</code>, igual que la app oficial de Moodle. A esta web solo llega el permiso de lectura que devuelve eGela, que se guarda cifrado y caduca a los 30 días.</p>
+  <details class="otro-sistema">
+    <summary>Prefiero no escribir mi contraseña aquí</summary>
+    <p>Saca el permiso (token) en tu ordenador y pégalo abajo. En Windows abre <strong>PowerShell</strong>, pega este comando y pulsa Enter:</p>
+    <pre class="comando" id="cmd-windows">{cmdWin}</pre>
+    <div class="acciones"><button type="button" class="secundario" data-copiar="cmd-windows">Copiar comando</button></div>
+    <p>En Mac, en <strong>Terminal</strong>:</p>
+    <pre class="comando" id="cmd-mac">{cmdMac}</pre>
+    <div class="acciones"><button type="button" class="secundario" data-copiar="cmd-mac">Copiar comando</button></div>
+    <form data-form-token autocomplete="off">
+      <label for="token">Pega aquí el token</label>
+      <input id="token" type="password" required minlength="16" maxlength="128" autocomplete="off" spellcheck="false" />
+      <div class="acciones"><button type="submit" class="secundario">Continuar con el token</button></div>
+    </form>
+  </details>
+</div>
+<script src="../scripts/entrar-egela.ts"></script>

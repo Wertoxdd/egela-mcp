@@ -8,5 +8,6 @@ export default defineConfig({
   output: "server",
   adapter: vercel({ maxDuration: 60 }),
   security: { checkOrigin: false },
-  vite: { plugins: [tailwindcss()] },
+  build: { inlineStylesheets: "never" },
+  vite: { plugins: [tailwindcss()], build: { assetsInlineLimit: 0 } },
 });

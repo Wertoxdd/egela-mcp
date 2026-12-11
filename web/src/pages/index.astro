@@ -1,0 +1,61 @@
+---
+import Base from "../layouts/Base.astro";
+import { baseUrl } from "../lib/config.ts";
+const mcp = `${baseUrl()}/mcp`;
+---
+<Base title="Inicio" actual="inicio">
+  <h1>Tus asignaturas de eGela, en tu asistente</h1>
+  <p class="entradilla">Pregunta qué tienes que entregar esta semana, qué han subido en cada tema o pide un resumen de los apuntes, sin entrar en eGela.</p>
+
+  <figure class="flujo">
+    <svg viewBox="0 0 600 130" role="img" aria-label="eGela envía tus contenidos a egela-mcp, y egela-mcp a tu asistente. En sentido contrario no viaja nada.">
+      <circle class="dato" r="5" cx="0" cy="0" />
+      <path class="tramo" d="M 453 60 L 367 60 M 375 54 L 367 60 L 375 66" />
+      <path class="tramo dos" d="M 233 60 L 147 60 M 155 54 L 147 60 L 155 66" />
+      <g class="nodo n3"><rect x="455" y="38" width="130" height="44" rx="6" /><text x="520" y="60">eGela</text></g>
+      <g class="nodo n2 centro"><rect x="235" y="38" width="130" height="44" rx="6" /><text x="300" y="60">egela-mcp</text></g>
+      <g class="nodo"><rect x="15" y="38" width="130" height="44" rx="6" /><text x="80" y="60">Tu asistente</text></g>
+      <text class="pie-nodo" x="520" y="104">tus asignaturas</text>
+      <text class="pie-nodo" x="300" y="104">solo lectura</text>
+      <text class="pie-nodo" x="80" y="104">Claude o ChatGPT</text>
+    </svg>
+    <figcaption>Los datos solo van en un sentido. Nada vuelve a eGela.</figcaption>
+  </figure>
+
+  <h2>Cómo conectarlo</h2>
+  <ol class="guia">
+    <li>
+      <h3>Copia esta dirección</h3>
+      <div class="direccion"><code id="mcp-url">{mcp}</code><button type="button" class="secundario" data-copiar="mcp-url">Copiar</button></div>
+    </li>
+    <li>
+      <h3>Pégala en tu asistente</h3>
+      <ul class="clientes">
+        <li><strong>Claude</strong> (también gratis): Configuración › Conectores › Añadir conector personalizado.</li>
+        <li><strong>ChatGPT</strong> (planes de pago): Complementos › Añadir › Añadir servidor MCP personalizado.</li>
+        <li><strong>Claude Code</strong>: <code>claude mcp add --transport http egela {mcp}</code></li>
+      </ul>
+    </li>
+    <li>
+      <h3>Entra con tu usuario de eGela</h3>
+      <p>Se abrirá una ventana de esta web. Escribe tu usuario y contraseña de eGela y listo: vuelves a tu asistente conectado. Dura 30 días.</p>
+    </li>
+  </ol>
+
+  <h2>Qué puedes preguntar</h2>
+  <ul class="ejemplos">
+    <li>«¿Qué tengo que entregar esta semana?»</li>
+    <li>«¿Qué han subido en eGela desde el lunes?»</li>
+    <li>«¿Cómo voy de notas en Bases de Datos?»</li>
+    <li>«Busca dónde explica el protocolo TCP en los apuntes de Redes»</li>
+    <li>«¿Hay algún aviso nuevo del profesor de Estadística?»</li>
+  </ul>
+
+  <h2>Antes de usarlo</h2>
+  <ul>
+    <li>Tu contraseña va directamente de tu navegador a eGela; esta web nunca la recibe. Si prefieres no escribirla aquí, en la ventana de acceso tienes un comando alternativo.</li>
+    <li>El permiso de lectura es el mismo que usa la app oficial de Moodle. Puedes desconectarlo cuando quieras en <a href="/mis-datos">Mis datos</a>.</li>
+    <li>Lo que tu asistente lee de los apuntes se envía a la empresa de ese asistente.</li>
+  </ul>
+  <script src="../scripts/copiar.ts"></script>
+</Base>

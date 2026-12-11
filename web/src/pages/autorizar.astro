@@ -1,0 +1,31 @@
+---
+import Base from "../layouts/Base.astro";
+import EntrarEgela from "../components/EntrarEgela.astro";
+import { beginAuthorization } from "../lib/oauth.ts";
+import { COOKIE_TX, oauthDeps, secureCookies } from "../lib/server.ts";
+import { TTL } from "../lib/config.ts";
+
+const r = await beginAuthorization(oauthDeps(), Astro.url.searchParams);
+if (r.ok) {
+  Astro.cookies.set(COOKIE_TX, r.nonce, { httpOnly: true, secure: secureCookies(), sameSite: "lax", path: "/api/autorizar", maxAge: TTL.transactionSeconds });
+} else {
+  Astro.response.status = 400;
+}
+const app = r.ok ? (r.redirectHost.includes("claude") ? "Claude" : r.redirectHost.includes("openai") || r.redirectHost.includes("chatgpt") ? "ChatGPT" : r.clientName || r.redirectHost) : "";
+---
+<Base title="Conectar eGela">
+  {r.ok ? (
+    <>
+      <h1>Conecta eGela con {app}</h1>
+      <p class="entradilla">{app} podrá <strong>leer</strong> tus asignaturas, archivos, entregas pendientes, notas y avisos. No podrá entregar tareas ni escribir nada en eGela.</p>
+      <EntrarEgela endpoint="/api/autorizar" transaction={r.transaction} boton={`Entrar y conectar con ${app}`} />
+      <p class="suave">Te devolveremos a <strong>{r.redirectHost}</strong>.</p>
+    </>
+  ) : (
+    <>
+      <h1>No se puede conectar</h1>
+      <div class="aviso error" role="alert">{r.error}</div>
+      <p>Vuelve a tu asistente y añade el conector otra vez. Si sigue fallando, quita el conector y vuelve a añadirlo.</p>
+    </>
+  )}
+</Base>

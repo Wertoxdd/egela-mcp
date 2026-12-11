@@ -1,0 +1,22 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="Privacidad" actual="privacidad">
+  <h1>Privacidad</h1>
+  <p class="entradilla">Qué se guarda, dónde y durante cuánto tiempo.</p>
+  <h2>Qué se guarda</h2>
+  <ul>
+    <li><strong>Tu número de usuario de eGela</strong> (no tu nombre, ni tu correo, ni tu contraseña).</li>
+    <li><strong>El permiso de lectura de eGela</strong> (token), cifrado con AES-256-GCM y una clave distinta por usuario. Caduca a los 30 días y se borra.</li>
+    <li><strong>Los permisos de tu asistente</strong>: solo una huella (SHA-256), nunca el valor.</li>
+  </ul>
+  <h2>Qué no se guarda</h2>
+  <ul>
+    <li>Tu contraseña de eGela: va directamente de tu navegador a eGela y nunca pasa por este servidor.</li>
+    <li>Tus apuntes, notas o avisos: se leen de eGela cuando tu asistente los pide y no se almacenan.</li>
+  </ul>
+  <h2>Dónde</h2>
+  <p>El servidor está en Vercel (Fráncfort, UE) y la base de datos en Neon. Lo que tu asistente lee se envía a la empresa de ese asistente (Anthropic u OpenAI) según sus propias condiciones.</p>
+  <h2>Cómo borrarlo</h2>
+  <p>En <a href="/mis-datos">Mis datos</a> puedes desconectar eGela o borrar tu cuenta. También puedes revocar el permiso en eGela (Preferencias › Claves de seguridad).</p>
+</Base>
