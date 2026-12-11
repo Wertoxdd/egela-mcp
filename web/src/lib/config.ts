@@ -32,7 +32,7 @@ export const ALLOWED_REDIRECT_HOSTS = Object.freeze([
 ]);
 
 export function env(name: string): string {
-  const value = process.env[name];
+  const value = process.env[name]?.trim(); // los valores pegados por terminal pueden traer salto de línea
   if (!value) throw new Error(`Falta la variable de entorno ${name}`);
   return value;
 }

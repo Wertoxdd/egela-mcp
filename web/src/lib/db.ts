@@ -236,7 +236,7 @@ let shared: Db | null = null;
 /** Pool compartido entre peticiones de la misma instancia. */
 export function db(): Db {
   if (!shared) {
-    const url = process.env.DATABASE_URL;
+    const url = process.env.DATABASE_URL?.trim();
     if (!url) throw new Error("Falta la variable de entorno DATABASE_URL");
     shared = createDb(url);
   }

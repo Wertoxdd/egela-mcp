@@ -26,8 +26,8 @@ function b64decode(s: string): Uint8Array {
 
 /** Lee EGELA_ENC_KEYS = {"1":"<base64 32 bytes>", ...} y EGELA_ENC_CURRENT = "1". */
 export function keyringFromEnv(): Keyring {
-  const raw = process.env.EGELA_ENC_KEYS;
-  const current = Number(process.env.EGELA_ENC_CURRENT || "1");
+  const raw = process.env.EGELA_ENC_KEYS?.trim();
+  const current = Number(process.env.EGELA_ENC_CURRENT?.trim() || "1");
   if (!raw || !Number.isInteger(current)) throw new Error("Configuración de cifrado incompleta");
   return parseKeyring(raw, current);
 }
