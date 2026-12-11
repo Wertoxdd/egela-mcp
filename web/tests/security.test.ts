@@ -176,3 +176,18 @@ test("eGela: función no habilitada da un error claro, no de token", async () =>
   await assertRejects(() => c.call("gradereport_overview_get_course_grades"), EgelaDisabledError, "no permite");
   await assertRejects(() => c.call("core_webservice_get_site_info"), EgelaAuthError);
 });
+
+test("cifrado: EGELA_ENC_KEY sencilla equivale a la versión 1", async () => {
+  const { keyringFromEnv } = await import("../src/lib/crypto.ts");
+  const prev = { ...process.env };
+  delete process.env.EGELA_ENC_KEYS;
+  delete process.env.EGELA_ENC_CURRENT;
+  process.env.EGELA_ENC_KEY = KEY1 + "\r\n";
+  try {
+    const r = keyringFromEnv();
+    assertEquals(r.current, 1);
+    assertEquals(await openToken(r, A, await sealToken(ring, A, TOKEN)), TOKEN);
+  } finally {
+    process.env = prev;
+  }
+});

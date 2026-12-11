@@ -21,8 +21,8 @@ Diseño: [`docs/superpowers/specs/2026-12-11-egela-vercel-astro-design.md`](../d
 | Variable | Qué es |
 |---|---|
 | `DATABASE_URL` | La pone la integración de Neon |
-| `EGELA_ENC_KEYS` | `{"1":"<32 bytes en base64>"}` |
-| `EGELA_ENC_CURRENT` | `1` |
+| `EGELA_ENC_KEY` | 32 bytes en base64 (clave versión 1) |
+| `EGELA_ENC_KEYS` + `EGELA_ENC_CURRENT` | Solo para rotar: `{"1":"…","2":"…"}` y la versión actual |
 | `TRANSACTION_SECRET` | 32 bytes aleatorios en hex |
 | `CRON_SECRET` | Aleatorio; Vercel lo manda al cron de limpieza |
 | `PUBLIC_BASE_URL` | Opcional; por defecto `https://egela-mcp.vercel.app` |

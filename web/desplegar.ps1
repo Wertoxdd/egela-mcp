@@ -54,17 +54,17 @@ if (-not $tieneBd) {
 
 Paso "5/6 Secretos (generados aquí, no se muestran)"
 $existentes = npx --yes $vercel env ls production 2>$null | Out-String
-function Subir($nombre, $valor) {
+function Subir($nombre, $valor, [switch]$Publico) {
   if ($existentes -match "\b$nombre\b") { Write-Host "  $nombre ya existe, no se cambia"; return }
-  $valor | npx --yes $vercel env add $nombre production | Out-Null
+  $tipo = if ($Publico) { "--no-sensitive" } else { "--sensitive" }
+  npx --yes $vercel env add $nombre --environment production --value $valor $tipo --yes 2>$null | Out-Null
   if ($LASTEXITCODE -ne 0) { Fallo "No se pudo guardar $nombre en Vercel." }
   Write-Host "  $nombre guardado"
 }
-Subir "EGELA_ENC_KEYS" ('{"1":"' + [Convert]::ToBase64String((Secreto 32)) + '"}')
-Subir "EGELA_ENC_CURRENT" "1"
+Subir "EGELA_ENC_KEY" ([Convert]::ToBase64String((Secreto 32)))
 Subir "TRANSACTION_SECRET" (Hex (Secreto 32))
 Subir "CRON_SECRET" (Hex (Secreto 24))
-Subir "PUBLIC_BASE_URL" "https://egela-mcp.vercel.app"
+Subir "PUBLIC_BASE_URL" "https://egela-mcp.vercel.app" -Publico
 
 Paso "6/6 Crear las tablas y publicar"
 $tmp = ".env.migracion"

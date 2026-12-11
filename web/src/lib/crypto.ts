@@ -26,6 +26,9 @@ function b64decode(s: string): Uint8Array {
 
 /** Lee EGELA_ENC_KEYS = {"1":"<base64 32 bytes>", ...} y EGELA_ENC_CURRENT = "1". */
 export function keyringFromEnv(): Keyring {
+  // Forma sencilla: una sola clave (versión 1). Evita comillas, que PowerShell 5.1 estropea al pasarlas.
+  const single = process.env.EGELA_ENC_KEY?.trim();
+  if (single && !process.env.EGELA_ENC_KEYS) return parseKeyring(JSON.stringify({ 1: single }), 1);
   const raw = process.env.EGELA_ENC_KEYS?.trim();
   const current = Number(process.env.EGELA_ENC_CURRENT?.trim() || "1");
   if (!raw || !Number.isInteger(current)) throw new Error("Configuración de cifrado incompleta");
