@@ -18,3 +18,4 @@ eGela/
 **/supabase/.branches/
 remote/**/.env
 remote/**/.env.*
+.superpowers/

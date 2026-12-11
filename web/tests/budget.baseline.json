@@ -1,0 +1,10 @@
+{
+  "definitions": 2909,
+  "outputs": {
+    "listar_asignaturas": 149,
+    "ver_contenidos": 300,
+    "novedades": 205,
+    "buscar": 72,
+    "leer_documento": 209
+  }
+}
