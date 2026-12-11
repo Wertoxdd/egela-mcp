@@ -1,4 +1,4 @@
-# Despliega egela-mcp en Vercel desde tu PC. Ejecútalo en PowerShell desde la carpeta del repositorio:
+﻿# Despliega egela-mcp en Vercel desde tu PC. Ejecútalo en PowerShell desde la carpeta del repositorio:
 #   powershell -ExecutionPolicy Bypass -File .\web\desplegar.ps1
 # Los secretos se generan aquí, se suben a Vercel y no se muestran ni se guardan en ningún archivo.
 
