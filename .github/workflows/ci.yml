@@ -18,28 +18,6 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: pytest -q
 
-  deno:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: remote
-    steps:
-      - uses: actions/checkout@v4
-      - uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
-      - run: deno task check
-      - run: deno lint
-      - run: deno task test
-
-  sql:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: sudo apt-get install -y postgresql
-      - run: |
-          cp -r remote /tmp/remote && sudo chown -R postgres /tmp/remote
-          sudo -u postgres bash /tmp/remote/tests/sql/run.sh
 
   web:
     runs-on: ubuntu-latest

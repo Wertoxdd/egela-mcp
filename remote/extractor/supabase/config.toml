@@ -1,6 +1,0 @@
-# Proyecto Supabase SEPARADO para extraer texto. No guarda datos ni tiene más secreto
-# que EXTRACTOR_SECRET. No conectes este proyecto a nada más.
-project_id = "egela-extractor"
-
-[functions.extract]
-verify_jwt = false
