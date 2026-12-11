@@ -17,18 +17,23 @@ export const TTL = {
 
 export const LIMITS = {
   mcpPerMinute: 60,
+  mcpPerMinutePerIp: 240,
+  docsPerMinute: 6,
+  docsPerDay: 150,
+  registerGlobalPerHour: 300,
   authPerMinutePerIp: 10,
   registerPerHourPerIp: 20,
 };
 
-export const ALLOWED_REDIRECT_HOSTS = Object.freeze([
-  "claude.ai",
-  "claude.com",
-  "chatgpt.com",
-  "chat.openai.com",
-  "gemini.google.com",
-  "localhost",
-  "127.0.0.1",
+/**
+ * Direcciones de retorno OAuth permitidas: host y ruta exactos de cada cliente conocido.
+ * (Validar solo el host dejaba registrar cualquier ruta de esos dominios.)
+ */
+export const ALLOWED_REDIRECTS: readonly { hosts: readonly string[]; path: RegExp; http?: boolean }[] = Object.freeze([
+  { hosts: ["claude.ai", "claude.com"], path: /^\/api\/mcp\/auth_callback$/ },
+  { hosts: ["chatgpt.com"], path: /^\/connector_platform_oauth_redirect$/ },
+  { hosts: ["chatgpt.com"], path: /^\/connector\/oauth\/[A-Za-z0-9_-]{1,64}$/ },
+  { hosts: ["localhost", "127.0.0.1"], path: /^\/(oauth\/)?callback$/, http: true },
 ]);
 
 export function env(name: string): string {

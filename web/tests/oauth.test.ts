@@ -60,7 +60,7 @@ describe.skipIf(!pgi)("oauth", () => {
       const r = await oauth.registerClient(deps, { redirect_uris: [uri] });
       assertEquals(r.status, 400, uri);
     }
-    assertEquals((await oauth.registerClient(deps, { redirect_uris: ["http://localhost:6274/cb"] })).status, 201);
+    assertEquals((await oauth.registerClient(deps, { redirect_uris: ["http://localhost:6274/oauth/callback"] })).status, 201);
   });
 
   test("autorizar: redirect_uri distinta de la registrada se rechaza sin redirigir", async () => {
@@ -128,6 +128,15 @@ describe.skipIf(!pgi)("oauth", () => {
     assert("error" in (await oauth.completeAuthorization(deps, b.transaction, "otra-cookie", TOKEN)));
   });
 
+  test("I2: una transacción completada no se puede reutilizar y el nonce no va en claro", async () => {
+    const client_id = await register();
+    const b = await oauth.beginAuthorization(deps, params({ client_id }));
+    assert(b.ok);
+    assert(!Buffer.from(b.transaction.split(".")[0], "base64url").toString().includes(b.nonce));
+    assert("redirect" in (await oauth.completeAuthorization(deps, b.transaction, b.nonce, TOKEN)));
+    assert("error" in (await oauth.completeAuthorization(deps, b.transaction, b.nonce, TOKEN)));
+  });
+
   test("token de eGela inválido: error claro y sin código", async () => {
     const client_id = await register();
     const b = await oauth.beginAuthorization(deps, params({ client_id }));
@@ -135,6 +144,8 @@ describe.skipIf(!pgi)("oauth", () => {
     const bad = await oauth.completeAuthorization({ ...deps, fetchImpl: fakeEgela({ tokenValid: false }).impl }, b.transaction, b.nonce, TOKEN);
     assert("error" in bad);
     assertStringIncludes(bad.error, "eGela");
+    // tras un token malo se puede reintentar con la misma transacción
+    assert("redirect" in (await oauth.completeAuthorization(deps, b.transaction, b.nonce, TOKEN)));
   });
 
   test("sesión web con el token de eGela", async () => {

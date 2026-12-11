@@ -11,6 +11,8 @@ import { safeMessage } from "./redact.ts";
 export interface McpDeps {
   verify(req: Request): Promise<{ userId: string }>;
   allow(userId: string): Promise<boolean>;
+  /** Límite propio para leer documentos (descarga + extracción, lo más caro). */
+  allowHeavy?(userId: string): Promise<boolean>;
   loadToken(userId: string): Promise<{ token: string; expiresAt: Date } | null>;
   deleteLink(userId: string): Promise<void>;
   extractor?: Extractor;
@@ -89,6 +91,7 @@ function buildServer(d: McpDeps, userId: string): McpServer {
   let tools: Tools | null = null;
   let notLinked = false;
   let aviso = "";
+  let linkToken = "";
 
   async function getTools(): Promise<Tools | null> {
     if (tools || notLinked) return tools;
@@ -97,6 +100,7 @@ function buildServer(d: McpDeps, userId: string): McpServer {
       notLinked = true;
       return null;
     }
+    linkToken = link.token;
     aviso = avisoCaducidad(link.expiresAt, d.baseUrl, d.now?.() ?? Date.now());
     tools = new Tools(new EgelaClient(link.token, d.fetchImpl), d.extractor ?? extract, d.indexer ?? pdfIndex, d.now ?? Date.now);
     return tools;
@@ -118,7 +122,7 @@ function buildServer(d: McpDeps, userId: string): McpServer {
       } else if (err instanceof EgelaError) {
         text = `Error: ${err.message}`;
       } else {
-        console.error("egela-mcp: error inesperado:", safeMessage(err));
+        console.error("egela-mcp: error inesperado:", safeMessage(err, linkToken));
         text = "Error inesperado en el servidor. Inténtalo de nuevo en un momento.";
       }
     }
@@ -163,7 +167,12 @@ function buildServer(d: McpDeps, userId: string): McpServer {
     },
     annotations: ro,
   }, (a: { id: string; desde_pagina?: number; hasta_pagina?: number; buscar?: string }) =>
-    run((t) => t.leerDocumento(a.id, a.desde_pagina, a.hasta_pagina, a.buscar)));
+    run(async (t) => {
+      if (d.allowHeavy && !(await d.allowHeavy(userId))) {
+        return "Has leído muchos documentos seguidos. Espera un minuto y vuelve a intentarlo.";
+      }
+      return t.leerDocumento(a.id, a.desde_pagina, a.hasta_pagina, a.buscar);
+    }));
 
   server.registerTool("entregas_pendientes", {
     description: "Tareas y entregas con fecha límite en los próximos días (14 por defecto).",

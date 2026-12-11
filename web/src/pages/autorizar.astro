@@ -11,7 +11,8 @@ if (r.ok) {
 } else {
   Astro.response.status = 400;
 }
-const app = r.ok ? (r.redirectHost.includes("claude") ? "Claude" : r.redirectHost.includes("openai") || r.redirectHost.includes("chatgpt") ? "ChatGPT" : r.clientName || r.redirectHost) : "";
+// Nunca se muestra el nombre que el cliente dice tener (lo elige quien registra): solo el destino real.
+const app = r.ok ? (/(^|\.)claude\.(ai|com)$/.test(r.redirectHost) ? "Claude" : r.redirectHost === "chatgpt.com" ? "ChatGPT" : r.redirectHost) : "";
 ---
 <Base title="Conectar eGela">
   {r.ok ? (

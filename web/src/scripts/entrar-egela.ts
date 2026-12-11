@@ -38,8 +38,8 @@ function setup(root: HTMLElement) {
 
   formLogin.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const usuario = (formLogin.elements.namedItem("usuario") as HTMLInputElement).value.trim();
-    const claveInput = formLogin.elements.namedItem("clave") as HTMLInputElement;
+    const usuario = root.querySelector<HTMLInputElement>("#usuario")!.value.trim();
+    const claveInput = root.querySelector<HTMLInputElement>("#clave")!;
     const clave = claveInput.value;
     estado.hidden = true;
     ocupado(formLogin, true);
@@ -82,6 +82,9 @@ function setup(root: HTMLElement) {
       ocupado(formToken, false);
     }
   });
+
+  // Los botones empiezan desactivados: sin este script el formulario no se puede enviar.
+  root.querySelectorAll<HTMLButtonElement>("button[type=submit]").forEach((b) => (b.disabled = false));
 
   root.querySelectorAll<HTMLButtonElement>("[data-copiar]").forEach((b) =>
     b.addEventListener("click", async () => {

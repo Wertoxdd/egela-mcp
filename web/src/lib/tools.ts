@@ -188,10 +188,14 @@ export class Tools {
       const res = await this.extract(data, f.filename, 1, MAX_SEARCH_PAGES);
       if (res.error) return `No se pudo leer «${f.filename}»: ${res.error}`;
       const hits = res.pages.filter((p) => words.every((w) => normalize(p.text).includes(w)));
-      if (!hits.length) return `No aparece «${buscar}» en «${f.filename}».`;
+      const revisadas = res.pages.length;
+      const parcial = revisadas < Math.min(res.total, MAX_SEARCH_PAGES)
+        ? ` (búsqueda parcial: revisadas ${revisadas} de ${res.total} páginas; prueba con un rango)`
+        : "";
+      if (!hits.length) return `No aparece «${buscar}» en «${f.filename}».${parcial}`;
       const body = hits.slice(0, MAX_HITS).map((p) => `--- Página ${p.n} ---\n${snippet(p.text, words)}`);
       const more = hits.length > MAX_HITS ? `\n\n(… y ${hits.length - MAX_HITS} páginas más con coincidencias.)` : "";
-      return `${where} · «${buscar}» en ${hits.length} de ${res.total} páginas\n${DATA_NOTICE}\n\n${body.join("\n\n")}${more}`;
+      return `${where} · «${buscar}» en ${hits.length} de ${res.total} páginas${parcial}\n${DATA_NOTICE}\n\n${body.join("\n\n")}${more}`;
     }
 
     if (desdePagina === undefined && hastaPagina === undefined && ext(f.filename) === ".pdf") {

@@ -10,9 +10,14 @@ export const OPTIONS: APIRoute = () =>
 export const POST: APIRoute = async ({ request }) => {
   if (!(await ipAllowed(request, "token"))) return json({ error: "slow_down" }, 429, CORS);
   const ct = request.headers.get("content-type") ?? "";
-  const form = ct.includes("application/json")
-    ? new URLSearchParams(Object.entries((await request.json().catch(() => ({}))) as Record<string, string>))
-    : new URLSearchParams(await request.text());
+  let form: URLSearchParams;
+  if (ct.includes("application/json")) {
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "invalid_request" }, 400, CORS);
+    form = new URLSearchParams(Object.entries(body).map(([k, v]) => [k, String(v)]));
+  } else {
+    form = new URLSearchParams(await request.text());
+  }
   const r = await exchangeToken(oauthDeps(), form);
   return json(r.body, r.status, { ...CORS, pragma: "no-cache" });
 };

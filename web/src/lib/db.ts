@@ -225,7 +225,8 @@ export function createDb(url: string): Db {
       await q("delete from oauth_codes where expires_at <= now()");
       await q("delete from oauth_tokens where expires_at <= now() - interval '1 day'");
       await q("delete from rate_limits where window_start < extract(epoch from now())::bigint - 86400");
-      await q("delete from oauth_clients c where created_at < now() - interval '30 days' and not exists (select 1 from oauth_tokens t where t.client_id = c.client_id)");
+      // Clientes registrados que nunca llegaron a tener tokens: fuera a las 24 h.
+      await q("delete from oauth_clients c where created_at < now() - interval '1 day' and not exists (select 1 from oauth_tokens t where t.client_id = c.client_id) and not exists (select 1 from oauth_codes o where o.client_id = c.client_id)");
     },
 
     close: () => pool.end(),

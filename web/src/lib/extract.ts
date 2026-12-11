@@ -73,7 +73,11 @@ function pick(pages: string[], from: number, to: number): Result {
   return { total, pages: sel };
 }
 
-export async function extract(data: Uint8Array, filename: string, from: number, to: number): Promise<Result> {
+/** Tiempo máximo de extracción por llamada (la función de Vercel tiene 60 s). */
+export const EXTRACT_DEADLINE_MS = 25_000;
+
+export async function extract(data: Uint8Array, filename: string, from: number, to: number, deadlineMs = EXTRACT_DEADLINE_MS): Promise<Result> {
+  const deadline = Date.now() + deadlineMs;
   const name = filename.toLowerCase();
   const ext = name.includes(".") ? name.slice(name.lastIndexOf(".")) : "";
   try {
@@ -82,6 +86,7 @@ export async function extract(data: Uint8Array, filename: string, from: number, 
       const total = pdf.numPages;
       const sel: { n: number; text: string }[] = [];
       for (let n = from; n <= Math.min(to, total); n++) {
+        if (Date.now() > deadline) break; // se devuelve lo extraído hasta ahora
         const page = await pdf.getPage(n);
         const content = await page.getTextContent();
                 const text = content.items.map((it: any) => ("str" in it ? it.str + (it.hasEOL ? "\n" : "") : "")).join("");

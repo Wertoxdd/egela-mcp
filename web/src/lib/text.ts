@@ -39,7 +39,9 @@ export function htmlToText(html: string | undefined | null): string {
   let s = String(html);
   s = s.replace(/<(script|style)[\s\S]*?<\/\1\s*>/gi, "");
   s = s.replace(/<!--[\s\S]*?-->/g, "");
-  s = s.replace(/<a\b[^>]*href\s*=\s*["'](https?:[^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, "$2 ($1)");
+  s = s.replace(/<a\b[^>]*href\s*=\s*["'](https?:[^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, (_m, href: string, label: string) =>
+    /ehu\.eus/i.test(href) && /pluginfile|webservice|token=/i.test(href) ? `${label} (enlace interno)` : `${label} (${href})`
+  );
   s = s.replace(/<li\b[^>]*>/gi, "\n- ");
   s = s.replace(/<(br|\/p|\/div|\/h[1-6]|\/tr|\/table|\/ul|\/ol|p|div|h[1-6]|tr|ul|ol)\b[^>]*>/gi, "\n");
   s = s.replace(/<[^>]+>/g, "");

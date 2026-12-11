@@ -3,12 +3,17 @@
 import { baseUrl, env, LIMITS } from "./config.ts";
 import { keyringFromEnv, openToken } from "./crypto.ts";
 import { db } from "./db.ts";
+import { clientIpKey } from "./net.ts";
 import type { OAuthDeps } from "./oauth.ts";
 
 let deps: OAuthDeps | null = null;
 
 export function oauthDeps(): OAuthDeps {
-  if (!deps) deps = { db: db(), baseUrl: baseUrl(), transactionSecret: env("TRANSACTION_SECRET"), ring: keyringFromEnv() };
+  if (!deps) {
+    const transactionSecret = env("TRANSACTION_SECRET");
+    if (transactionSecret.length < 32) throw new Error("TRANSACTION_SECRET es demasiado corto (mínimo 32 caracteres)");
+    deps = { db: db(), baseUrl: baseUrl(), transactionSecret, ring: keyringFromEnv() };
+  }
   return deps;
 }
 
@@ -26,7 +31,8 @@ export async function loadEgelaToken(userId: string): Promise<{ token: string; e
 
 /** IP del cliente según Vercel (x-real-ip la pone la plataforma). */
 export function clientIp(req: Request): string {
-  return req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "desconocida";
+  const ip = req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "desconocida";
+  return clientIpKey(ip);
 }
 
 export async function ipAllowed(req: Request, bucket: string, limit = LIMITS.authPerMinutePerIp, windowSec = 60): Promise<boolean> {

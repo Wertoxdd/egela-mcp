@@ -3,8 +3,8 @@
 // solo se recibe ese token. La contraseña de eGela nunca llega a este servidor.
 
 import { createHash } from "node:crypto";
-import { ALLOWED_REDIRECT_HOSTS, EGELA_URL, LINK_DAYS, TTL } from "./config.ts";
-import { hmacSha256, type Keyring, randomToken, sealToken, timingSafeEqual } from "./crypto.ts";
+import { ALLOWED_REDIRECTS, EGELA_URL, LINK_DAYS, TTL } from "./config.ts";
+import { hmacSha256, type Keyring, randomToken, sealToken, sha256Hex, timingSafeEqual } from "./crypto.ts";
 import type { Db } from "./db.ts";
 import { EgelaAuthError, EgelaClient, EgelaError } from "./egela.ts";
 import { safeMessage } from "./redact.ts";
@@ -55,7 +55,7 @@ export function protectedResourceMetadata(base: string) {
   };
 }
 
-/** Un redirect_uri es válido si es https (http solo en localhost), sin fragmento y de un host permitido. */
+/** Un redirect_uri es válido si coincide con host y ruta exactos de un cliente conocido (http solo en localhost). */
 export function validRedirectUri(uri: unknown): uri is string {
   if (typeof uri !== "string" || uri.length > 500) return false;
   let u: URL;
@@ -64,10 +64,13 @@ export function validRedirectUri(uri: unknown): uri is string {
   } catch {
     return false;
   }
-  if (u.hash || u.username || u.password) return false;
-  const local = u.hostname === "localhost" || u.hostname === "127.0.0.1";
-  if (u.protocol !== "https:" && !(local && u.protocol === "http:")) return false;
-  return ALLOWED_REDIRECT_HOSTS.includes(u.hostname);
+  if (u.hash || u.username || u.password || u.search) return false;
+  if (u.href !== uri) return false; // sin normalizaciones (../, mayúsculas, puertos por defecto)
+  return ALLOWED_REDIRECTS.some((r) =>
+    r.hosts.includes(u.hostname) &&
+    r.path.test(u.pathname) &&
+    (r.http ? u.protocol === "http:" || u.protocol === "https:" : u.protocol === "https:" && u.port === "")
+  );
 }
 
 const err = (status: number, error: string, error_description?: string): JsonResult => ({
@@ -108,7 +111,7 @@ interface Tx {
   cc: string; // code_challenge
   s: string | null; // state
   res: string | null; // resource
-  n: string; // nonce que va también en la cookie
+  n: string; // SHA-256 del nonce de la cookie (el nonce en sí solo va en la cookie)
   exp: number;
 }
 
@@ -128,7 +131,7 @@ async function openTx(d: OAuthDeps, transaction: string, nonce: string): Promise
     return null;
   }
   if (tx.exp < now(d) / 1000) return null;
-  const a = Buffer.from(String(nonce ?? "")), b = Buffer.from(tx.n);
+  const a = Buffer.from(await sha256Hex(String(nonce ?? ""))), b = Buffer.from(String(tx.n));
   if (!timingSafeEqual(new Uint8Array(a), new Uint8Array(b))) return null;
   return tx;
 }
@@ -154,7 +157,7 @@ export async function beginAuthorization(d: OAuthDeps, p: URLSearchParams): Prom
   if (state && state.length > 1000) return fail("Parámetro state demasiado largo.");
 
   const nonce = randomToken(24);
-  const tx: Tx = { c: client.client_id, r: redirect, cc, s: state, res: resource, n: nonce, exp: Math.floor(now(d) / 1000) + TTL.transactionSeconds };
+  const tx: Tx = { c: client.client_id, r: redirect, cc, s: state, res: resource, n: await sha256Hex(nonce), exp: Math.floor(now(d) / 1000) + TTL.transactionSeconds };
   const payload = Buffer.from(JSON.stringify(tx)).toString("base64url");
   return {
     ok: true,
@@ -193,7 +196,11 @@ export async function completeAuthorization(
   const tx = await openTx(d, transaction, cookieNonce);
   if (!tx) return { error: "La solicitud ha caducado o no es válida. Vuelve a empezar desde Claude o ChatGPT." };
   const linked = await linkEgela(d, egelaToken);
-  if ("error" in linked) return linked;
+  if ("error" in linked) return linked; // la transacción sigue valiendo para reintentar
+  // Un solo uso: una transacción ya completada no vale aunque no haya caducado.
+  if (!(await d.db.rateHit(`tx:${tx.n}`, 1, TTL.transactionSeconds * 2))) {
+    return { error: "Esta solicitud ya se ha usado. Vuelve a empezar desde Claude o ChatGPT." };
+  }
   const code = await d.db.createCode({ clientId: tx.c, userId: linked.userId, redirectUri: tx.r, codeChallenge: tx.cc, resource: tx.res });
   const u = new URL(tx.r);
   u.searchParams.set("code", code);
