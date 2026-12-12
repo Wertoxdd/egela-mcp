@@ -1,3 +1,4 @@
+import { fmtDateTime } from "../src/lib/tools.ts";
 import { test } from "vitest";
 import { assert, assertEquals, assertNotIncludes, assertStringIncludes } from "./assert.ts";
 import { fakeEgela, TOKEN } from "./fake_egela.ts";
@@ -16,10 +17,10 @@ test("mcp: token inválido responde 401", async () => {
   assertEquals((await rpc(h(), "otro", "tools/list")).status, 401);
 });
 
-test("mcp: lista las ocho herramientas, todas de solo lectura", async () => {
+test("mcp: lista las diez herramientas, todas de solo lectura", async () => {
   const tools = (await (await rpc(h(), GOOD, "tools/list")).json()).result.tools;
   assertEquals(tools.map((t: { name: string }) => t.name).sort(), [
-    "avisos", "buscar", "entregas_pendientes", "leer_documento", "listar_asignaturas", "notas", "novedades", "ver_contenidos",
+    "avisos", "buscar", "calcular_nota", "entregas_pendientes", "leer_documento", "listar_asignaturas", "notas", "novedades", "plan_estudio", "ver_contenidos",
   ]);
   for (const t of tools) assert(t.annotations.readOnlyHint === true, t.name);
 });
@@ -144,4 +145,18 @@ test("mcp: el token no aparece en ninguna respuesta", async () => {
   ].join("\n");
   assertNotIncludes(all, TOKEN);
   assertNotIncludes(all, "pluginfile");
+});
+
+test("entregas en hora de Madrid, incluidos verano y cambio de fecha", () => {
+  assertEquals(fmtDateTime(Date.parse("2026-07-01T22:30Z") / 1000), "2026-07-02 00:30");
+  assertEquals(fmtDateTime(Date.parse("2026-01-01T22:30Z") / 1000), "2026-01-01 23:30");
+  assertEquals(fmtDateTime(0), "?");
+});
+
+test("entregas por nombre parcial sin distinguir tildes ni mayúsculas", async () => {
+  const text = await callTool(h(), "entregas_pendientes", { asignatura: " RÉDES " });
+  assertStringIncludes(text, "Redes de Computadores");
+  assertNotIncludes(text, "Bases de Datos");
+  const empty = await callTool(h(), "entregas_pendientes", { asignatura: "Física" });
+  assertStringIncludes(empty, "No hay entregas que coincidan");
 });
