@@ -6,12 +6,7 @@
    Una columna, un acento, una familia tipográfica. El único movimiento automático
    es el diagrama de la portada; el resto responde a lo que hace la persona. */
 
-@font-face {
-  font-family: "Atkinson Next";
-  src: url("/fuentes/atkinson-next.woff2") format("woff2");
-  font-weight: 200 800;
-  font-display: swap;
-}
+@import "./tema.css";
 
 :root {
   --papel: #fbfbf9;
@@ -778,3 +773,43 @@ a.boton:hover {
 a.boton[hidden] {
   display: none;
 }
+
+
+/* ---- tema eGela Connect (oscuro, píxel) ------------------------------------
+   Las páginas interiores comparten paleta y letras con la portada. Estas reglas
+   van al final para pisar los valores claros de arriba. */
+
+:root {
+  --papel: var(--fondo);
+  --tinta: var(--texto);
+  --hoja: var(--acento);
+  --hoja-clara: #ffd46b26;
+  --gris: var(--suave);
+  --linea: var(--borde-oscuro);
+  --error: #ff8a80;
+  --error-claro: #3a1c2a;
+  color-scheme: dark;
+}
+html { font-family: var(--letra); }
+h1, h2 { font-family: var(--pixel); font-weight: 400; letter-spacing: 0; }
+h1 { text-shadow: 0 3px #4d4470; }
+a { color: var(--acento); }
+.cabecera { background: none; border-bottom: 3px solid var(--borde-oscuro); align-items: center; }
+.marca { font: 18px var(--pixel); display: flex; align-items: center; gap: 8px; }
+.marca svg { width: 32px; height: 29px; }
+.flujo .nodo.centro text { fill: #231937; }
+.direccion, input[type="email"], input[type="password"], input[type="text"], .comando {
+  background: #0b0a17; color: var(--texto); border-radius: 0; border-color: #332f53;
+}
+input:hover { border-color: var(--borde); }
+button {
+  font-family: var(--pixel); font-weight: 400; border-radius: 0; border: 0;
+  color: #231937; background: var(--acento);
+  box-shadow: inset 0 3px #fff3ae, inset 0 -4px #cc713d, 0 0 0 3px #100f28;
+}
+button:hover:not(:disabled) { background: var(--acento); filter: brightness(1.1); }
+button.secundario { color: #fff; background: #323763; box-shadow: inset 0 3px #626da1, inset 0 -4px #202244, 0 0 0 3px #100f28; }
+button.secundario:hover:not(:disabled) { background: #323763; }
+button.peligro { color: #fff; background: #a3324a; box-shadow: inset 0 3px #d9637a, inset 0 -4px #6b1d30, 0 0 0 3px #100f28; }
+.aviso { border-radius: 0; background: var(--panel); color: var(--texto); }
+.aviso.error { background: var(--error-claro); color: #ffd9d4; }

@@ -26,6 +26,7 @@ test("I1: solo rutas de retorno exactas de Claude, ChatGPT y localhost", () => {
     "https://chatgpt.com/connector/oauth/6mt_L_yi2KyC",
     "http://localhost:6274/oauth/callback",
     "http://127.0.0.1:33418/callback",
+    "http://127.0.0.1:5555/callback/a1B2c3",
   ]) assert(validRedirectUri(ok), ok);
   for (const bad of [
     "https://claude.ai/otra",

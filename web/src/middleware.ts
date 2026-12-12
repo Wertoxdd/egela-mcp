@@ -20,7 +20,8 @@ export const onRequest = defineMiddleware(async (_ctx, next) => {
   h.set("x-frame-options", "DENY");
   h.set("strict-transport-security", "max-age=31536000; includeSubDomains");
   h.set("permissions-policy", "camera=(), microphone=(), geolocation=(), payment=()");
-  if ((h.get("content-type") ?? "").includes("text/html")) {
+  // En desarrollo Vite inyecta estilos y scripts en línea; la CSP solo se aplica en producción.
+  if ((h.get("content-type") ?? "").includes("text/html") && !import.meta.env.DEV) {
     h.set("content-security-policy", CSP);
     h.set("cache-control", "no-store");
   }

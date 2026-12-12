@@ -1,61 +1,159 @@
 ---
-import Base from "../layouts/Base.astro";
+import "../styles/portada.css";
 import { baseUrl } from "../lib/config.ts";
 const mcp = `${baseUrl()}/mcp`;
 ---
-<Base title="Inicio" actual="inicio">
-  <h1>Tus asignaturas de eGela, en tu asistente</h1>
-  <p class="entradilla">Pregunta qué tienes que entregar esta semana, qué han subido en cada tema o pide un resumen de los apuntes, sin entrar en eGela.</p>
-
-  <figure class="flujo">
-    <svg viewBox="0 0 600 130" role="img" aria-label="eGela envía tus contenidos a egela-mcp, y egela-mcp a tu asistente. En sentido contrario no viaja nada.">
-      <circle class="dato" r="5" cx="0" cy="0" />
-      <path class="tramo" d="M 453 60 L 367 60 M 375 54 L 367 60 L 375 66" />
-      <path class="tramo dos" d="M 233 60 L 147 60 M 155 54 L 147 60 L 155 66" />
-      <g class="nodo n3"><rect x="455" y="38" width="130" height="44" rx="6" /><text x="520" y="60">eGela</text></g>
-      <g class="nodo n2 centro"><rect x="235" y="38" width="130" height="44" rx="6" /><text x="300" y="60">egela-mcp</text></g>
-      <g class="nodo"><rect x="15" y="38" width="130" height="44" rx="6" /><text x="80" y="60">Tu asistente</text></g>
-      <text class="pie-nodo" x="520" y="104">tus asignaturas</text>
-      <text class="pie-nodo" x="300" y="104">solo lectura</text>
-      <text class="pie-nodo" x="80" y="104">Claude o ChatGPT</text>
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#101329" />
+    <meta name="description" content="Consulta entregas, apuntes, avisos y notas de eGela desde Claude o ChatGPT. Proyecto de estudiantes de la UPV/EHU, independiente de la universidad." />
+    <title>eGela Connect · Tu campus en el chat</title>
+    <link rel="preload" href="/fuentes/pixel-campus.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fuentes/atkinson-next.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="bot" viewBox="0 0 32 29"><g shape-rendering="crispEdges"><path fill="#ad91ff" d="M4 13h3v-3h18v3h3v10h-3v3h-4v3h-4v-3h-4v3H9v-3H6v-3H4z"/><path fill="#7753db" d="M4 20h3v3h18v-3h3v3h-3v3H6v-3H4z"/><path fill="#e1d6ff" d="M4 13h3v-3h3v3H7v6H4z"/><path fill="#18122d" d="M9 14h14v2h2v5H9v-2H8v-3h1z"/><path class="ojos" fill="#fff" d="M12 16h2v3h-2zm7 0h2v3h-2z"/><path fill="#ffb6db" d="M6 20h3v2H6zm18 0h3v2h-3z"/><path fill="#b9a2ff" d="M0 16h3v6H0zm29 0h3v6h-3z"/><path fill="#6c46c3" d="M7 6h18v6H7z"/><path fill="#d2c2ff" d="M2 5h4V4h4V2h4V1h4v1h4v2h4v1h4v2h-4v1h-4v1h-4v1h-4V9h-4V8H6V7H2z"/><path fill="#9273fa" d="M6 6h5V5h4V4h4v1h4v1h4v1h-5v1h-4v1h-4V8h-4V7H6z"/><path fill="#ffcf71" d="M2 6h2v6h1v3H1v-3h1z"/></g></symbol>
+      <symbol id="copiar" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="1"/><path d="M15 5V3H3v12h2"/></symbol>
+      <symbol id="flecha" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+      <symbol id="escudo" viewBox="0 0 24 24"><path d="M12 2 3 6v5q1 7 9 11 8-4 9-11V6zM8 12l3 3 5-6"/></symbol>
     </svg>
-    <figcaption>Los datos solo van en un sentido. Nada vuelve a eGela.</figcaption>
-  </figure>
 
-  <h2>Cómo conectarlo</h2>
-  <ol class="guia">
-    <li>
-      <h3>Copia esta dirección</h3>
-      <div class="direccion"><code id="mcp-url">{mcp}</code><button type="button" class="secundario" data-copiar="mcp-url">Copiar</button></div>
-    </li>
-    <li>
-      <h3>Pégala en tu asistente</h3>
-      <ul class="clientes">
-        <li><strong>Claude</strong> (también gratis): Configuración › Conectores › Añadir conector personalizado.</li>
-        <li><strong>ChatGPT</strong> (planes de pago): Complementos › Añadir › Añadir servidor MCP personalizado.</li>
-        <li><strong>Claude Code</strong>: <code>claude mcp add --transport http egela {mcp}</code></li>
-      </ul>
-    </li>
-    <li>
-      <h3>Entra con tu usuario de eGela</h3>
-      <p>Se abrirá una ventana de esta web. Escribe tu usuario y contraseña de eGela y listo: vuelves a tu asistente conectado. Dura 30 días.</p>
-    </li>
-  </ol>
+    <a href="#principal" class="saltar">Saltar al contenido</a>
 
-  <h2>Qué puedes preguntar</h2>
-  <ul class="ejemplos">
-    <li>«¿Qué tengo que entregar esta semana?»</li>
-    <li>«¿Qué han subido en eGela desde el lunes?»</li>
-    <li>«¿Cómo voy de notas en Bases de Datos?»</li>
-    <li>«Busca dónde explica el protocolo TCP en los apuntes de Redes»</li>
-    <li>«¿Hay algún aviso nuevo del profesor de Estadística?»</li>
-  </ul>
+    <header class="cabecera">
+      <div class="ancho barra">
+        <a class="marca" href="/"><svg aria-hidden="true"><use href="#bot" /></svg>eGela <span>Connect</span></a>
+        <nav aria-label="Principal">
+          <a href="#demo">Demo</a>
+          <a href="#asistentes">Cómo conectar</a>
+          <a href="#faq">Preguntas</a>
+        </nav>
+        <a class="boton-cuenta" href="/mis-datos">Mis datos</a>
+      </div>
+    </header>
 
-  <h2>Antes de usarlo</h2>
-  <ul>
-    <li>Tu contraseña va directamente de tu navegador a eGela; esta web nunca la recibe. Si prefieres no escribirla aquí, en la ventana de acceso tienes un comando alternativo.</li>
-    <li>El permiso de lectura es el mismo que usa la app oficial de Moodle. Puedes desconectarlo cuando quieras en <a href="/mis-datos">Mis datos</a>.</li>
-    <li>Lo que tu asistente lee de los apuntes se envía a la empresa de ese asistente.</li>
-  </ul>
-  <script src="../scripts/copiar.ts"></script>
-</Base>
+    <main id="principal" tabindex="-1">
+      <section class="cielo">
+        <canvas id="campus" width="480" height="216" aria-hidden="true"></canvas>
+        <canvas id="lluvia-capa" width="480" height="216" aria-hidden="true"></canvas>
+        <div class="ancho portada">
+          <div class="intro">
+            <p class="antetitulo">Para estudiantes de la UPV/EHU</p>
+            <h1>eGela <em>Connect</em></h1>
+            <p class="lema">Pregunta qué tienes que entregar, qué han subido en cada tema o cómo vas de notas, desde tu chat y sin abrir eGela.</p>
+            <div class="acciones">
+              <a class="boton" href="#asistentes">Conectar eGela <svg class="ic"><use href="#flecha" /></svg></a>
+              <button type="button" class="boton secundario" id="probar">Probar la demo</button>
+            </div>
+            <p class="garantias"><svg class="ic"><use href="#escudo" /></svg> Solo lectura · Gratis · Código abierto</p>
+          </div>
+          <div id="casa-robot"></div>
+        </div>
+      </section>
+
+      <section class="ancho bloque demo" id="demo">
+        <div>
+          <h2>Prueba el chat</h2>
+          <p class="suave">Elige un tema y mira qué te contestaría tu asistente. Los datos son de ejemplo.</p>
+          <div class="temas" role="group" aria-label="Temas de ejemplo">
+            <button type="button" aria-pressed="true">Entregas</button>
+            <button type="button" aria-pressed="false">Apuntes</button>
+            <button type="button" aria-pressed="false">Notas</button>
+            <button type="button" aria-pressed="false">Avisos</button>
+          </div>
+        </div>
+        <div class="ventana">
+          <div class="ventana-barra"><span class="luces"><i></i><i></i><i></i></span><span>chat</span><small>DEMO</small></div>
+          <div class="ventana-cuerpo" id="conversacion" aria-live="polite" aria-atomic="true">
+            <p class="burbuja" id="pregunta"></p>
+            <p class="quien"><svg aria-hidden="true"><use href="#bot" /></svg> Tu asistente, con eGela</p>
+            <p id="respuesta"></p>
+            <ul id="items" class="items"></ul>
+          </div>
+          <div class="ventana-pie">Datos inventados · <button type="button" data-copiar="pregunta"><svg class="ic"><use href="#copiar" /></svg> Copiar pregunta</button></div>
+        </div>
+      </section>
+
+      <section class="ancho bloque" id="asistentes">
+        <h2>Elige tu asistente</h2>
+        <div class="clientes" role="group" aria-label="Asistentes">
+          <button type="button" aria-pressed="true">Claude</button>
+          <button type="button" aria-pressed="false">ChatGPT</button>
+          <button type="button" aria-pressed="false">Terminal</button>
+        </div>
+        <div class="guia-pasos" id="guia-pasos">
+          <h3 id="cliente">Conectar con Claude</h3>
+          <ol>
+            <li>
+              <h4 id="paso1">Copia la dirección</h4>
+              <div class="codigo"><code id="direccion" data-mcp={mcp}>{mcp}</code><button type="button" data-copiar="direccion"><svg class="ic"><use href="#copiar" /></svg> Copiar</button></div>
+            </li>
+            <li>
+              <h4 id="paso2">Añade un conector personalizado</h4>
+              <p id="metodo">En Claude, ve a Configuración › Conectores › Añadir conector personalizado, pega la dirección y pulsa Añadir. Funciona también con la cuenta gratuita.</p>
+              <a id="abrir" href="https://claude.ai/settings/connectors" target="_blank" rel="noopener noreferrer">Abrir conectores de Claude ↗</a>
+              <div id="extra" class="codigo" hidden><code id="comando-extra"></code><button type="button" data-copiar="comando-extra"><svg class="ic"><use href="#copiar" /></svg> Copiar</button></div>
+            </li>
+            <li>
+              <h4>Entra con tu usuario de eGela</h4>
+              <p>Se abre una ventana de esta web: escribe tu usuario y contraseña de eGela y vuelves al chat conectado. Prueba con «¿Qué tengo que entregar esta semana?». La conexión dura 30 días.</p>
+            </li>
+          </ol>
+          <p class="nota"><svg class="ic"><use href="#escudo" /></svg> Tu asistente recibe lo que consulta de eGela. Puedes desconectarlo cuando quieras en <a href="/mis-datos">Mis datos</a>.</p>
+        </div>
+      </section>
+
+      <section class="ancho bloque faq" id="faq">
+        <h2>Preguntas frecuentes</h2>
+        <details>
+          <summary>¿Qué puede hacer y qué no?</summary>
+          <p>Puede ver tus asignaturas, los archivos de cada tema, entregas pendientes, notas y avisos del profesorado, y leer o buscar dentro de PDF y documentos. No puede entregar prácticas, escribir en foros ni cambiar nada en eGela.</p>
+        </details>
+        <details>
+          <summary>¿Dónde va mi contraseña?</summary>
+          <p>Tu navegador la envía directamente a eGela, igual que la app oficial de Moodle. A este servidor solo llega el permiso de lectura que devuelve eGela, y se guarda cifrado. Si prefieres no escribirla aquí, en la ventana de acceso hay una opción con un comando para sacar el permiso en tu ordenador. Nunca pegues la contraseña ni el permiso en el chat. <a href="/privacidad">Política de privacidad</a>.</p>
+        </details>
+        <details>
+          <summary>¿Necesito pagar algo?</summary>
+          <p>eGela Connect es gratis. Con Claude funciona en la cuenta gratuita; con ChatGPT los conectores propios necesitan un plan de pago.</p>
+        </details>
+        <details>
+          <summary>¿Es de la UPV/EHU?</summary>
+          <p>No. Es un proyecto de estudiantes, independiente de la universidad, con el código abierto en GitHub para que cualquiera pueda revisarlo.</p>
+        </details>
+        <details>
+          <summary>¿Cómo lo desconecto?</summary>
+          <p>En <a href="/mis-datos">Mis datos</a> eliges Desconectar o borras tu cuenta del conector. También puedes revocar el permiso desde eGela, en Preferencias › Claves de seguridad. Tus asignaturas no se tocan.</p>
+        </details>
+      </section>
+    </main>
+
+    <aside id="guia" aria-label="Robot guía" hidden>
+      <button type="button" id="robot" aria-label="Hablar con el robot guía" aria-controls="bocadillo" aria-expanded="false"><svg aria-hidden="true"><use href="#bot" /></svg></button>
+      <button type="button" id="saludo" tabindex="-1">Kaixo! ¿Te guío?</button>
+      <div id="bocadillo" hidden>
+        <button type="button" id="cerrar" aria-label="Cerrar consejo">×</button>
+        <p id="consejo" aria-live="polite"></p>
+        <div class="bocadillo-acciones">
+          <button type="button" id="siguiente"></button>
+          <button type="button" id="lluvia" hidden>Que llueva, que es Leioa</button>
+        </div>
+        <button type="button" id="ocultar">Ocultar el robot</button>
+      </div>
+    </aside>
+    <button type="button" id="despertar" hidden>Volver a llamar al robot</button>
+
+    <footer class="ancho pie">
+      <span>Proyecto de estudiantes, independiente de la UPV/EHU.</span>
+      <a href="/privacidad">Privacidad</a>
+      <a href="https://github.com/Wertoxdd/egela-mcp">GitHub ↗</a>
+    </footer>
+    <div id="estado" role="status"></div>
+    <script src="../scripts/portada.ts"></script>
+  </body>
+</html>

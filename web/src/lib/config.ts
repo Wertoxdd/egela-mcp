@@ -33,7 +33,7 @@ export const ALLOWED_REDIRECTS: readonly { hosts: readonly string[]; path: RegEx
   { hosts: ["claude.ai", "claude.com"], path: /^\/api\/mcp\/auth_callback$/ },
   { hosts: ["chatgpt.com"], path: /^\/connector_platform_oauth_redirect$/ },
   { hosts: ["chatgpt.com"], path: /^\/connector\/oauth\/[A-Za-z0-9_-]{1,64}$/ },
-  { hosts: ["localhost", "127.0.0.1"], path: /^\/(oauth\/)?callback$/, http: true },
+  { hosts: ["localhost", "127.0.0.1"], path: /^\/(oauth\/)?callback(\/[A-Za-z0-9_-]{1,64})?$/, http: true }, // Claude Code, inspector, Codex (añade un id)
 ]);
 
 export function env(name: string): string {

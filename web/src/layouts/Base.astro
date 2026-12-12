@@ -14,14 +14,14 @@ const nav = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="theme-color" content="#fbfbf9" />
+    <meta name="theme-color" content="#101329" />
     <meta name="description" content="Conector de solo lectura para usar tus asignaturas de eGela desde Claude o ChatGPT." />
-    <title>{title} · egela-mcp</title>
-    <link rel="preload" href="/fuentes/atkinson-next.woff2" as="font" type="font/woff2" crossorigin />
+    <title>{title} · eGela Connect</title>
+    <link rel="preload" href="/fuentes/pixel-campus.ttf" as="font" type="font/ttf" crossorigin />
   </head>
   <body>
     <header class="cabecera">
-      <a class="marca" href="/">egela<span>-mcp</span></a>
+      <a class="marca" href="/"><svg aria-hidden="true" viewBox="0 0 32 29"><g shape-rendering="crispEdges"><path fill="#ad91ff" d="M4 13h3v-3h18v3h3v10h-3v3h-4v3h-4v-3h-4v3H9v-3H6v-3H4z"/><path fill="#18122d" d="M9 14h14v2h2v5H9v-2H8v-3h1z"/><path fill="#fff" d="M12 16h2v3h-2zm7 0h2v3h-2z"/><path fill="#d2c2ff" d="M2 5h4V4h4V2h4V1h4v1h4v2h4v1h4v2h-4v1h-4v1h-4v1h-4V9h-4V8H6V7H2z"/><path fill="#ffcf71" d="M2 6h2v6h1v3H1v-3h1z"/></g></svg>eGela <span>Connect</span></a>
       <nav aria-label="Principal">
         {nav.map((n) => <a href={n.href} aria-current={actual === n.id ? "page" : undefined}>{n.texto}</a>)}
       </nav>
