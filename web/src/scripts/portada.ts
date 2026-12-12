@@ -1,6 +1,5 @@
 // Portada: escena, demo del chat, guía por asistente y botones de copiar.
 
-import { animarPortada } from "./animaciones.ts";
 import { dibujarCampus } from "./escena.ts";
 import { iniciarGuia } from "./guia.ts";
 
@@ -188,4 +187,3 @@ iniciarDemo();
 iniciarClientes();
 iniciarCopiar();
 iniciarGuia();
-animarPortada();
