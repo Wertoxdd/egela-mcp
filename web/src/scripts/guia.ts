@@ -89,7 +89,7 @@ export function iniciarGuia(): void {
 
   robot.addEventListener("click", (e) => {
     if (arrastrando && e.detail) return; // fue un arrastre, no un clic
-    abrir(bocadillo.hidden);
+    abrir(Boolean(bocadillo.hidden));
   });
   saludo.addEventListener("click", () => {
     abrir(true);
