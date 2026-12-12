@@ -1,5 +1,7 @@
 # egela remoto: diseño
 
+> **Sustituido** por `2026-12-11-egela-vercel-astro-design.md`. La implementación en Supabase (`remote/`) se eliminó el 2026-12-11.
+
 Fecha: 5 de diciembre de 2026. Estado: **pendiente de aprobación** (revisado por un segundo lector).
 
 ## Intención

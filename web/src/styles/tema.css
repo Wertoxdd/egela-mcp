@@ -1,0 +1,45 @@
+/* Tema común de eGela Connect: colores, letras, marca y botones de estilo píxel. */
+
+@font-face {
+  font-family: "Pixel Campus";
+  src: url("/fuentes/pixel-campus.ttf") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Next";
+  src: url("/fuentes/atkinson-next.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --fondo: #101329;
+  --panel: #191d39;
+  --texto: #f3efff;
+  --suave: #c2c6e2;
+  --acento: #ffd46b;
+  --borde: #484e79;
+  --borde-oscuro: #2a2e4f;
+  --pixel: "Pixel Campus", ui-monospace, monospace;
+  --letra: "Atkinson Next", system-ui, sans-serif;
+}
+
+:focus-visible { outline: 3px solid #69e9ce; outline-offset: 4px; }
+
+.cabecera { background: var(--fondo); border-bottom: 3px solid #080b20; }
+.marca { display: flex; align-items: center; gap: 10px; font: 20px var(--pixel); color: var(--texto); text-decoration: none; }
+.marca span { color: var(--acento); }
+.marca svg { width: 38px; height: 35px; }
+.boton-cuenta { font: 15px var(--pixel); color: var(--texto); text-decoration: none; background: #272c4b; border: 2px solid #505679; padding: 8px 14px; }
+.boton-cuenta:hover { border-color: var(--acento); }
+
+.boton {
+  display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 18px;
+  font: 16px var(--pixel); color: #231937; background: var(--acento); border: 0; text-decoration: none; cursor: pointer;
+  box-shadow: inset 0 4px #fff3ae, inset 0 -5px #cc713d, 0 0 0 3px #100f28, 0 5px #100f28;
+  transition: transform 0.12s, filter 0.12s;
+}
+.boton.secundario { color: #fff; background: #323763; box-shadow: inset 0 4px #626da1, inset 0 -5px #202244, 0 0 0 3px #100f28, 0 5px #100f28; }
+.boton:hover { filter: brightness(1.12); transform: translateY(-2px); }
+.boton:active { transform: translateY(3px); }

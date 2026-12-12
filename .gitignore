@@ -13,9 +13,4 @@ build/
 eGela/
 *.part
 
-# Supabase CLI y secretos
-**/supabase/.temp/
-**/supabase/.branches/
-remote/**/.env
-remote/**/.env.*
 .superpowers/

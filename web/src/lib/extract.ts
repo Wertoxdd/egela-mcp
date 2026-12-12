@@ -1,5 +1,5 @@
 // Extracción de texto en el propio servidor (PDF por páginas, DOCX, HTML y texto plano).
-// Sustituye al extractor aislado de la versión Supabase: aquí no hay límite de 2 s de CPU.
+// Se ejecuta en la propia función de Vercel (hasta 60 s).
 
 import { getDocumentProxy } from "unpdf";
 import { unzipSync } from "fflate";
