@@ -82,3 +82,15 @@ const fecha=(t:Date)=>t.toLocaleString("es-ES",{timeZone:"Europe/Madrid",dateSty
  revocar?.addEventListener("click",()=>gestionar("revocar"));
  </script>
 </Base>
+<style>
+  main section.bloque a.boton[download], main section.bloque a.boton[download]:visited {
+    background: #ffd46b;
+    color: #14142a;
+    text-shadow: none;
+    text-decoration: none;
+    font-weight: 700;
+  }
+  main section.bloque a.boton[download]:hover { background: #ffeaab; }
+  main section.bloque li + li { margin-top: .75rem; }
+  #clave { width: 100%; }
+</style>
