@@ -78,10 +78,14 @@ export class EgelaClient {
   #cache = new Map<string, Promise<Json>>();
   #userid?: number;
 
-  constructor(token: string, fetchImpl: Fetch = fetch) {
+  constructor(token: string, fetchImpl: Fetch = fetch, readonly deadline?: AbortSignal) {
     if (!/^[A-Za-z0-9]{16,128}$/.test(token)) throw new EgelaError("El token de eGela no tiene un formato válido.");
     this.#token = token;
     this.#fetch = fetchImpl;
+  }
+
+  conLimite(ms: number) {
+    return new EgelaClient(this.#token, this.#fetch, AbortSignal.timeout(ms));
   }
 
   async call(wsfunction: string, params: Record<string, unknown> = {}): Promise<Json> {
@@ -102,7 +106,7 @@ export class EgelaClient {
         body,
         redirect: "manual",
         headers: { "content-type": "application/x-www-form-urlencoded", "user-agent": "egela-mcp/1.0" },
-        signal: AbortSignal.timeout(30_000),
+        signal: this.deadline ?? AbortSignal.timeout(30_000),
       });
     } catch (err) {
       throw new EgelaError(redact(`No se pudo conectar con eGela: ${(err as Error).message}`, this.#token));
@@ -268,7 +272,7 @@ export class EgelaClient {
         method: "GET",
         redirect: "manual",
         headers: { "user-agent": "egela-mcp/1.0" },
-        signal: AbortSignal.timeout(60_000),
+        signal: this.deadline ?? AbortSignal.timeout(60_000),
       });
     } catch (err) {
       throw new EgelaError(redact(`No se pudo descargar el archivo: ${(err as Error).message}`, this.#token));

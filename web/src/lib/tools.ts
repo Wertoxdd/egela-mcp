@@ -2,7 +2,8 @@
 // Comportamiento y formato equivalentes a src/egela/tools.py (versión local).
 
 import { MAX_PAGES_PER_READ, MAX_READ_BYTES, MAX_SEARCH_PAGES } from "./config.ts";
-import { type Course, type EgelaClient, EgelaError, type FileRef, normalize } from "./egela.ts";
+import { type Course, type EgelaClient, EgelaAuthError, EgelaError, type FileRef, normalize } from "./egela.ts";
+import { explorar } from "./plazos.ts";
 import type { PdfIndex, Result as ExtractResult } from "./extract.ts";
 import { htmlToText, shorten } from "./text.ts";
 
@@ -18,13 +19,13 @@ export type Indexer = (data: Uint8Array) => Promise<PdfIndex>;
 const SNIPPET = 300;
 const MAX_HITS = 8;
 
-function fmtDateTime(ts: number): string {
-  if (!ts) return "?";
-  const d = new Date(ts * 1000);
-  const p = (n: number) => String(n).padStart(2, "0");
-  // Hora peninsular aproximada (UTC+1); suficiente para fechas de entrega.
-  const l = new Date(d.getTime() + 3600_000);
-  return `${l.getUTCFullYear()}-${p(l.getUTCMonth() + 1)}-${p(l.getUTCDate())} ${p(l.getUTCHours())}:${p(l.getUTCMinutes())}`;
+const madrid = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+});
+
+export function fmtDateTime(ts: number): string {
+  return ts ? madrid.format(ts * 1000) : "?";
 }
 
 function snippet(text: string, words: string[]): string {
@@ -37,7 +38,7 @@ function snippet(text: string, words: string[]): string {
 }
 
 function fmtDate(ts: number): string {
-  return ts ? new Date(ts * 1000).toISOString().slice(0, 10) : "?";
+  return fmtDateTime(ts).slice(0, 10);
 }
 
 function fmtSize(n: number): string {
@@ -78,8 +79,8 @@ export class Tools {
     return !end || end + OLD_COURSE_GRACE >= now;
   }
 
-  async #courses(incluirAntiguas = false): Promise<Course[]> {
-    const all = await this.c.courses();
+  async #courses(incluirAntiguas = false, client = this.c): Promise<Course[]> {
+    const all = await client.courses();
     if (incluirAntiguas) return all;
     const now = this.now() / 1000;
     return all.filter((c) => this.#current(c, now));
@@ -226,15 +227,31 @@ export class Tools {
     return `${where} · páginas ${start}-${realEnd} de ${res.total}\n${DATA_NOTICE}\n\n${body.join("\n\n")}${more}`;
   }
 
-  async entregasPendientes(dias = 14): Promise<string> {
+  async entregasPendientes(dias = 14, asignatura?: string, ampliar = false, allow = async () => true): Promise<string> {
     const now = Math.floor(this.now() / 1000);
-    const events = await this.c.actionEvents(now, now + Math.max(1, Math.min(dias, 120)) * 86_400);
-    if (!events.length) return `No tienes entregas pendientes en los próximos ${dias} días.`;
+    const end = now + Math.max(1, Math.min(dias, 120)) * 86_400;
+    const all = await this.c.actionEvents(now, end);
+    const query = normalize(asignatura?.trim() ?? "");
+    const events = query
+      ? all.filter(e => String(e.course?.id) === query || normalize(String(e.course?.fullname ?? "")).includes(query))
+      : all;
     const sorted = [...events].sort((a, b) => Number(a.timesort) - Number(b.timesort));
     const lines = sorted.map((e) =>
       `- ${fmtDateTime(Number(e.timesort))} · ${e.course?.fullname ?? "?"} · ${shorten(String(e.name ?? ""), 80)}`
     );
-    return `Pendiente en los próximos ${dias} días:\n${lines.join("\n")}`;
+    const calendar = (all.length >= 50 ? "Calendario limitado a los primeros 50 eventos.\n" : "") + (lines.length ? `Calendario · próximos ${dias} días (hora de Madrid)\n${lines.join("\n")}`
+      : query ? "Calendario · No hay entregas que coincidan con el filtro." : "Calendario · sin entregas pendientes en el periodo.");
+    if (!ampliar) return calendar;
+    try {
+      const client = this.c.conLimite(15000);
+      const courses = (await this.#courses(false, client)).filter(c => !query || String(c.id) === query || normalize(c.fullname).includes(query));
+      if (!courses.length) return calendar + "\nSin asignaturas activas que revisar con este filtro.";
+      return calendar + "\n\n" + await explorar(client, courses, this.extract, allow, fmtDate(now), fmtDate(end), fmtDateTime(now).slice(11), fmtDateTime(end).slice(11));
+    } catch (e) {
+
+      if (e instanceof EgelaAuthError) throw e;
+      return calendar + "\nNo se pudieron revisar los avisos y documentos.";
+    }
   }
 
   async notas(asignatura?: string): Promise<string> {

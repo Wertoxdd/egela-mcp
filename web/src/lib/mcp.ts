@@ -4,8 +4,9 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { z } from "zod";
 import { EgelaAuthError, EgelaClient, EgelaDisabledError, EgelaError } from "./egela.ts";
+import { calcular, planificar } from "./estudio.ts";
 import { extract, pdfIndex } from "./extract.ts";
-import { type Extractor, type Indexer, Tools } from "./tools.ts";
+import { type Extractor, type Indexer, fmtDateTime, Tools } from "./tools.ts";
 import { safeMessage } from "./redact.ts";
 
 export interface McpDeps {
@@ -140,7 +141,7 @@ function buildServer(d: McpDeps, userId: string): McpServer {
   }, (a: { incluir_antiguas?: boolean }) => run((t) => t.listarAsignaturas(a.incluir_antiguas ?? false)));
 
   server.registerTool("ver_contenidos", {
-    description: "Secciones, notas, archivos y enlaces de una asignatura (id o parte del nombre). Cada archivo lleva un id para leer_documento.",
+    description: "Contenido por id o nombre parcial de curso. Incluye ids para leer_documento.",
     inputSchema: { asignatura },
     annotations: ro,
   }, (a: { asignatura: string }) => run((t) => t.verContenidos(a.asignatura)));
@@ -152,13 +153,13 @@ function buildServer(d: McpDeps, userId: string): McpServer {
   }, (a: { desde: string; asignatura?: string }) => run((t) => t.novedades(a.desde, a.asignatura)));
 
   server.registerTool("buscar", {
-    description: "Busca archivos por nombre o sección. Para buscar dentro de un documento usa leer_documento con buscar.",
+    description: "Busca por nombre o sección. Para texto usa leer_documento.",
     inputSchema: { texto: z.string().min(1).max(200), asignatura: opt },
     annotations: ro,
   }, (a: { texto: string; asignatura?: string }) => run((t) => t.buscar(a.texto, a.asignatura)));
 
   server.registerTool("leer_documento", {
-    description: "Texto de un documento (PDF, DOCX, HTML, texto). Sin rango, un PDF largo devuelve su índice; máximo 10 páginas por llamada. buscar devuelve solo los fragmentos que coinciden.",
+    description: "Lee hasta 10 páginas. PDF largo sin rango devuelve índice. buscar devuelve fragmentos.",
     inputSchema: {
       id: z.string().regex(/^\d+:\d+:\d+$/),
       desde_pagina: z.number().int().min(1).max(100000).optional(),
@@ -175,10 +176,12 @@ function buildServer(d: McpDeps, userId: string): McpServer {
     }));
 
   server.registerTool("entregas_pendientes", {
-    description: "Tareas y entregas con fecha límite en los próximos días (14 por defecto).",
-    inputSchema: { dias: z.number().int().min(1).max(120).optional() },
+    description: "Calendario (14 días). ampliar=true busca también plazos y exámenes en avisos y documentos.",
+    inputSchema: { ampliar: z.boolean().optional(), asignatura: z.string().trim().min(1).max(200).optional(), dias: z.number().int().min(1).max(120).optional() },
     annotations: ro,
-  }, (a: { dias?: number }) => run((t) => t.entregasPendientes(a.dias ?? 14)));
+  }, (a: { dias?: number; asignatura?: string; ampliar?: boolean }) =>
+    run(t => t.entregasPendientes(a.dias ?? 14, a.asignatura, a.ampliar ?? false,
+      () => d.allowHeavy ? d.allowHeavy(userId) : Promise.resolve(true))));
 
   server.registerTool("notas", {
     description: "Nota total de cada asignatura; con asignatura, la nota de cada actividad.",
@@ -192,5 +195,21 @@ function buildServer(d: McpDeps, userId: string): McpServer {
     annotations: ro,
   }, (a: { asignatura?: string; limite?: number }) => run((t) => t.avisos(a.asignatura, a.limite ?? 5)));
 
+  server.registerTool("plan_estudio", {
+    description:"Plan de hasta 120 días desde hoy (Madrid). Excluye el día de entrega. Acordar tiempos y dificultad.",
+    inputSchema:{ minutosDia:z.number().int().min(1).max(720), objetivos:z.array(z.object({
+      tarea:z.string().trim().min(1).max(100), fecha:z.string().date(),
+      minutos:z.number().int().min(1).max(50000), dificultad:z.number().int().min(1).max(5)
+    })).min(1).max(25) }, annotations:ro
+  }, a=>run(()=>Promise.resolve(JSON.stringify(planificar(fmtDateTime((d.now?.()??Date.now())/1000).slice(0,10),a.objetivos,a.minutosDia)))));
+  server.registerTool("calcular_nota", {
+    description:"Media necesaria sobre 10. Pesos oficiales en %, omite notas pendientes. Objetivo por defecto 5.",
+    inputSchema:{objetivo:z.number().min(0).max(10).optional(), componentes:z.array(z.object({
+      peso:z.number().positive().max(100), nota:z.number().min(0).max(10).optional()
+    })).min(1).max(60)}, annotations:ro
+  }, a=>run(async ()=>{
+    try {return JSON.stringify(calcular(a.componentes,a.objetivo??5));}
+    catch {return "Revisa los pesos. Deben sumar 100 %.";}
+  }));
   return server;
 }
