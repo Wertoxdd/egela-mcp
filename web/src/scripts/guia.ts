@@ -7,7 +7,7 @@ const reducido = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const SECCIONES = ["principal", "demo", "asistentes", "faq"];
 const CONSEJOS: [string, string][] = [
-  ["Kaixo! Te enseño en un minuto cómo traer eGela a tu chat. Si molesto, arrástrame a otro sitio.", "Ver la demo"],
+  ["Kaixo! Estás en la Escuela de Ingeniería de Bilbao en píxeles. ¿Miramos las entregas de esta semana? Puedes arrastrarme.", "Ver la demo"],
   ["Toca Entregas, Apuntes, Notas o Avisos. Los datos son inventados, pero la pregunta te vale tal cual.", "Cómo conectarlo"],
   ["Elige tu asistente y sigue los tres pasos. En el último entras con tu usuario de eGela, y la contraseña va directa a eGela.", "Tengo dudas"],
   ["Casi todo está aquí. Y en Mis datos puedes desconectarlo cuando quieras.", "Volver arriba"],
@@ -120,7 +120,7 @@ export function iniciarGuia(): void {
     if (pararLluvia) {
       pararLluvia();
       pararLluvia = null;
-      lluvia.textContent = "Que llueva, que es Leioa";
+      lluvia.textContent = "Que llueva, que es Bilbao";
     } else {
       pararLluvia = sirimiri($<HTMLCanvasElement>("lluvia-capa"));
       lluvia.textContent = "Que pare";
