@@ -24,6 +24,26 @@ describe.skipIf(!pgi)("base de datos", () => {
     pgi?.stop();
   });
 
+  test("n8n: aislamiento, rotación, caducidad y desconexión",async()=>{
+    const u=await db.ensureUser(8301), otro=await db.ensureUser(8302);
+    const fin=new Date(Date.now()+60000);
+    const clave=(await db.setAgendaKey(u,fin))!;
+    const segunda=(await db.setAgendaKey(otro,fin))!;
+    assertEquals(await db.verifyAgendaKey(clave),u);
+    assertEquals(await db.verifyAccess(clave),null);
+    assertEquals(await db.verifySession(clave),null);
+    assertEquals(await db.verifyAgendaKey(await db.createSession(u)),null);
+    const nuevas=await Promise.all([db.setAgendaKey(u,fin),db.setAgendaKey(u,fin)]);
+    assertEquals((await Promise.all(nuevas.map(k=>db.verifyAgendaKey(k!)))).filter(Boolean).length,1);
+    assertEquals(await db.verifyAgendaKey(clave),null);
+    await db.setAgendaKey(u,null);
+    assertEquals(await db.agendaExpiry(u),null);
+    assertEquals(await db.verifyAgendaKey(segunda),otro);
+    await db.deleteLink(otro);
+    assertEquals(await db.verifyAgendaKey(segunda),null);
+    assertEquals(await db.verifyAgendaKey((await db.setAgendaKey(u,new Date(1)))!),null);
+  });
+
   test("migración idempotente", () => {
     const out = execFileSync("node", ["scripts/migrate.mjs"], { env: { ...process.env, DATABASE_URL: pgi!.url } }).toString();
     assert(out.includes("al día") && !out.includes("aplicada"));

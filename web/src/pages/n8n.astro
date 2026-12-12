@@ -1,0 +1,96 @@
+---
+import Base from "../layouts/Base.astro";
+import { COOKIE_SESSION, oauthDeps } from "../lib/server.ts";
+const session=Astro.cookies.get(COOKIE_SESSION)?.value;
+const db=session?oauthDeps().db:null;
+const user=session&&db?await db.verifySession(session):null;
+const link=user&&db?await db.loadLink(user):null;
+const expiry=user&&db?await db.agendaExpiry(user):null;
+const fecha=(t:Date)=>t.toLocaleString("es-ES",{timeZone:"Europe/Madrid",dateStyle:"medium",timeStyle:"short"});
+---
+<Base title="Automatiza tu agenda con n8n">
+ <p class="etiqueta">eGela Connect · n8n Cloud</p>
+ <h1>Tu agenda en n8n</h1>
+ <p class="entradilla">Prepara un resumen de los próximos 14 días. El flujo destaca lo que vence hoy y mañana. Tú decides si lo conectas a otro servicio.</p>
+ <section class="bloque">
+   <h2>1. Prueba con datos ficticios</h2>
+   <p>Descarga el ejemplo y entra en <a href="https://app.n8n.cloud/" rel="noreferrer">n8n Cloud</a>. Si aún no tienes cuenta, revisa las condiciones de registro. Crea un flujo, abre el menú de tres puntos y elige <strong>Import from File</strong>.</p>
+   <a class="boton" href="/agenda-n8n?plantilla=demo" download>Descargar ejemplo JSON</a>
+   <p>Pulsa <strong>Execute workflow</strong> y abre «Preparar resumen». Verás tres actividades ficticias, dos entre hoy y mañana. El ejemplo funciona sin conectar tu cuenta universitaria.</p>
+ </section>
+ <section class="bloque">
+   <h2>2. Conecta tu calendario</h2>
+   <p>Al ejecutar el flujo real, n8n Cloud recibirá los títulos, asignaturas, identificadores y fechas de las actividades pendientes del calendario de Moodle. La consulta se limita a 50 actividades. La clave no permite consultar notas, avisos ni documentos.</p>
+   <p>La plantilla pide a n8n que no guarde el historial de ejecución. Comprueba los ajustes de privacidad de tu espacio antes de usar datos reales. Guarda la clave solo en las credenciales de n8n.</p>
+   {!link && <p><a href="/mis-datos">Entra en Mis datos</a> y vuelve a esta página para generar la clave.</p>}
+   {link && <p>La nueva clave caducará el {fecha(link.expiresAt)} (Madrid). Crear otra invalida la anterior.</p>}
+   {expiry && <p id="actual">Hay una clave activa hasta el {fecha(expiry)}.</p>}
+   {user && <div>
+     <div class="acciones">
+      {link && <button id="crear" type="button">{expiry?"Sustituir clave":"Crear clave de agenda"}</button>}
+      <button id="revocar" class="secundario" type="button" hidden={!expiry}>Revocar clave</button>
+     </div>
+     <p id="mensaje" role="status"></p>
+     <div id="secreto" hidden>
+      <label for="clave">Valor completo para Header Auth. Solo se muestra una vez.</label>
+      <input id="clave" type="password" autocomplete="off" readonly />
+      <div class="acciones"><button id="copiar" type="button">Copiar valor</button><button type="button" class="secundario" id="ocultar">Ocultar y limpiar</button></div>
+     </div>
+   </div>}
+ </section>
+ <section class="bloque">
+   <h2>3. Importa la agenda real</h2>
+   <a class="boton" href="/agenda-n8n?plantilla=agenda" download>Descargar agenda JSON</a>
+   <ol>
+     <li>Importa este archivo en otro flujo. Abre «Leer calendario de eGela».</li>
+     <li>En <strong>Generic Credential Type → Header Auth</strong> crea una credencial. En <strong>Name</strong> escribe <code>Authorization</code>. En <strong>Value</strong> pega el valor copiado, que ya incluye <code>Bearer</code>.</li>
+     <li>Guarda y ejecuta manualmente. Comprueba el campo <code>resumen</code> en el último nodo. Si recibes un 401, comprueba la conexión y renueva la clave.</li>
+     <li>Si quieres ejecutarlo a diario, revisa el horario y publica el flujo. Viene desactivado, con las 08:00 de Madrid como hora propuesta. Si tu instancia está apagada, no se ejecutará.</li>
+   </ol>
+   <p>El flujo prepara los datos. No envía mensajes ni modifica calendarios. Para detenerlo, desactívalo en n8n y revoca la clave aquí.</p>
+ </section>
+ <script>
+ const el=(id:string)=>document.getElementById(id);
+ const crear=el("crear") as HTMLButtonElement|null;
+ const revocar=el("revocar") as HTMLButtonElement|null;
+ const clave=el("clave") as HTMLInputElement|null;
+ const msg=(s:string)=>{if(el("mensaje"))el("mensaje")!.textContent=s};
+ function limpiar(){if(clave){clave.value="";el("secreto")!.hidden=true;}}
+ addEventListener("pagehide",limpiar);
+ el("ocultar")?.addEventListener("click",limpiar);
+ el("copiar")?.addEventListener("click",async()=>{
+   if(!clave?.value)return;
+   try{await navigator.clipboard.writeText(clave.value);msg("Valor copiado. Pégalo en la credencial de n8n.");}
+   catch{clave.select();msg("Usa la opción Copiar del dispositivo.");}
+ });
+ async function gestionar(accion:"crear"|"revocar"){
+   if(!revocar||!clave)return;
+   if(!revocar.hidden&&!confirm(accion==="crear"?"La clave anterior dejará de funcionar. ¿Sustituirla?":"¿Revocar la clave de n8n?"))return;
+   limpiar();revocar.disabled=true;if(crear)crear.disabled=true;
+   try{
+    const r=await fetch("/agenda-n8n",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accion})});
+    const data=await r.json();
+    if(!r.ok){msg(data.error||"Revisa tu conexión.");return;}
+    el("actual")?.remove();revocar.hidden=!data.key;
+    if(crear)crear.textContent=data.key?"Sustituir clave":"Crear clave de agenda";
+    if(data.key){clave.value="Bearer "+data.key;el("secreto")!.hidden=false;msg("Copia el valor antes de salir.");}
+    else msg("Clave revocada.");
+   }catch{msg("No se pudo confirmar la operación. Recarga para comprobar el estado.");}
+   finally{revocar.disabled=false;if(crear)crear.disabled=false;}
+ }
+ crear?.addEventListener("click",()=>gestionar("crear"));
+ revocar?.addEventListener("click",()=>gestionar("revocar"));
+ </script>
+</Base>
+<style is:global>
+  main section.bloque a.boton[download], main section.bloque a.boton[download]:visited {
+    background: #ffd46b;
+    color: #14142a;
+    text-shadow: none;
+    text-decoration: none;
+    font-weight: 700;
+  }
+  main section.bloque a.boton[download]:hover { background: #ffeaab; }
+  main section.bloque li + li { margin-top: .75rem; }
+  #clave { width: 100%; }
+</style>
