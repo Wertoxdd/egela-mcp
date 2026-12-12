@@ -27,6 +27,9 @@ export interface IssuedTokens {
 }
 
 export interface Db {
+  setAgendaKey(userId: string, expiresAt: Date | null): Promise<string | null>;
+  verifyAgendaKey(key: string): Promise<string | null>;
+  agendaExpiry(userId: string): Promise<Date | null>;
   ensureUser(moodleUserid: number): Promise<string>;
   saveLink(userId: string, sealed: Sealed, days: number): Promise<void>;
   loadLink(userId: string): Promise<{ sealed: Sealed; expiresAt: Date; createdAt: Date } | null>;
@@ -195,6 +198,46 @@ export function createDb(url: string): Db {
 
     async revokeUser(userId) {
       await q("update oauth_tokens set revoked = true where user_id = $1", [userId]);
+    },
+
+    // Namespace distinct from the plain SHA-256 digests used by OAuth and browser sessions.
+    // No original credential or calendar content is stored. deleteLink revokes all access rows.
+    async setAgendaKey(userId, expiresAt) {
+      const key = expiresAt ? "agenda_" + randomToken() : null;
+      const c = await pool.connect();
+      try {
+        await c.query("begin");
+        await c.query("select pg_advisory_xact_lock(hashtextextended($1, 0))", ["agenda:" + userId]);
+        await c.query("delete from oauth_tokens where user_id=$1 and kind='access' and client_id is null and token_hash like 'n8n:%'", [userId]);
+        if (key) {
+          await c.query(
+            "insert into oauth_tokens(token_hash, kind, family, client_id, user_id, expires_at) values ($1,'access',$2,null,$3,$4)",
+            ["n8n:" + await sha256Hex(key), randomUUID(), userId, expiresAt],
+          );
+        }
+        await c.query("commit");
+        return key;
+      } catch (e) {
+        await c.query("rollback").catch(() => {});
+        throw e;
+      } finally {
+        c.release();
+      }
+    },
+    async verifyAgendaKey(key) {
+      if (!/^agenda_[A-Za-z0-9_-]{43}$/.test(key)) return null;
+      const r = await q(
+        "select user_id from oauth_tokens where token_hash=$1 and kind='access' and client_id is null and not revoked and expires_at>now()",
+        ["n8n:" + await sha256Hex(key)],
+      );
+      return r.rows[0]?.user_id ?? null;
+    },
+    async agendaExpiry(userId) {
+      const r = await q(
+        "select max(expires_at) as expiry from oauth_tokens where user_id=$1 and kind='access' and client_id is null and token_hash like 'n8n:%' and not revoked and expires_at>now()",
+        [userId],
+      );
+      return r.rows[0]?.expiry ?? null;
     },
 
     async createSession(userId, ttlSeconds = TTL.sessionSeconds) {
