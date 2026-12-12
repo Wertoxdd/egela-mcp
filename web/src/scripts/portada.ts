@@ -24,35 +24,35 @@ interface Ejemplo {
 
 const EJEMPLOS: Ejemplo[] = [
   {
-    pregunta: "¿Qué tengo que entregar esta semana?",
-    respuesta: "Tienes dos entregas antes del viernes.",
+    pregunta: "¿Qué entregas tengo esta semana?",
+    respuesta: "Hay dos entregas. La primera es en grupo.",
     items: [
-      ["</>", "Práctica 3: árboles AVL", "Estructuras de Datos y Algoritmos", "Mar 23:59"],
-      ["Σ", "Hoja de ejercicios del tema 5", "Métodos Estadísticos", "Vie 14:00"],
+      ["1", "Guion de la presentación", "Una entrega por equipo", "Martes"],
+      ["2", "Comentario de texto", "Sube tu análisis en PDF", "Viernes"],
     ],
   },
   {
-    pregunta: "Busca dónde explican el protocolo TCP en los apuntes de Redes",
-    respuesta: "Sale en dos páginas del tema 3:",
+    pregunta: "¿Dónde explican cómo citar fuentes en un trabajo?",
+    respuesta: "La guía de trabajos incluye dos ejemplos útiles.",
     items: [
-      ["TCP", "Conexión en tres pasos", "SYN, SYN-ACK y ACK", "Pág. 4"],
-      ["↻", "Retransmisión", "Qué pasa si se pierde un segmento", "Pág. 7"],
+      ["Aa", "Citas en el texto", "Cómo indicar la autoría y el año", "Pág. 3"],
+      ["≡", "Bibliografía", "Cómo citar un libro o un artículo", "Pág. 6"],
     ],
   },
   {
-    pregunta: "¿Cómo voy de notas en Bases de Datos?",
-    respuesta: "Llevas dos actividades corregidas.",
+    pregunta: "¿Qué actividades se han corregido ya?",
+    respuesta: "Ya puedes consultar dos resultados.",
     items: [
-      ["SQL", "Práctica de consultas", "Individual", "8,5 / 10"],
-      ["✓", "Primer parcial", "Modelo relacional", "7 / 10"],
+      ["✓", "Exposición en grupo", "Con comentarios del profesorado", "Apto"],
+      ["✓", "Cuestionario de repaso", "Nueve respuestas correctas", "9 / 10"],
     ],
   },
   {
-    pregunta: "¿Hay avisos nuevos en Ingeniería del Software?",
-    respuesta: "La profesora ha publicado dos avisos.",
+    pregunta: "¿Hay avisos nuevos sobre las clases?",
+    respuesta: "Hay dos novedades para la próxima sesión.",
     items: [
-      ["!", "Cambio de aula", "El jueves la clase es en el aulario, 0.12", "Hoy"],
-      ["#", "Tutoría antes del parcial", "Lunes a las 12:00, despacho 2B", "Ayer"],
+      ["!", "Cambio de aula", "El seminario pasa al salón de actos", "Hoy"],
+      ["+", "Lectura previa", "Lee la introducción antes del debate", "Ayer"],
     ],
   },
 ];
