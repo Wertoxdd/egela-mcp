@@ -39,11 +39,11 @@ const mcp = `${baseUrl()}/mcp`;
 
     <main id="principal" tabindex="-1">
       <section class="cielo">
-        <canvas id="campus" width="480" height="216" aria-hidden="true"></canvas>
+        <canvas id="campus" width="480" height="216" role="img" aria-label="Atardecer pixelado inspirado en la Escuela de Ingeniería de Bilbao, junto a San Mamés y la ría"></canvas>
         <canvas id="lluvia-capa" width="480" height="216" aria-hidden="true"></canvas>
         <div class="ancho portada">
           <div class="intro">
-            <p class="antetitulo">Para estudiantes de la UPV/EHU</p>
+            <p class="antetitulo">UPV/EHU · Campus de Bizkaia</p>
             <h1>eGela <em>Connect</em></h1>
             <p class="lema">Pregunta qué tienes que entregar, qué han subido en cada tema o cómo vas de notas, desde tu chat y sin abrir eGela.</p>
             <div class="acciones">
@@ -59,7 +59,7 @@ const mcp = `${baseUrl()}/mcp`;
       <section class="ancho bloque demo" id="demo">
         <div>
           <h2>Prueba el chat</h2>
-          <p class="suave">Elige un tema y mira qué te contestaría tu asistente. Los datos son de ejemplo.</p>
+          <p class="suave">Imagina que sales de clase en San Mamés. ¿Qué tienes que entregar esta semana? Prueba con estos datos ficticios.</p>
           <div class="temas" role="group" aria-label="Temas de ejemplo">
             <button type="button" aria-pressed="true">Entregas</button>
             <button type="button" aria-pressed="false">Apuntes</button>
@@ -141,7 +141,7 @@ const mcp = `${baseUrl()}/mcp`;
         <p id="consejo" aria-live="polite"></p>
         <div class="bocadillo-acciones">
           <button type="button" id="siguiente"></button>
-          <button type="button" id="lluvia" hidden>Que llueva, que es Leioa</button>
+          <button type="button" id="lluvia" hidden>Que llueva, que es Bilbao</button>
         </div>
         <button type="button" id="ocultar">Ocultar el robot</button>
       </div>
