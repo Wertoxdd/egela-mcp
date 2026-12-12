@@ -10,6 +10,9 @@ import Base from "../layouts/Base.astro";
     <li><strong>El permiso de lectura de eGela</strong> (token), cifrado con AES-256-GCM y una clave distinta por usuario. Caduca a los 30 días y se borra.</li>
     <li><strong>Los permisos de tu asistente</strong>: solo una huella (SHA-256), nunca el valor.</li>
   </ul>
+  <h2>Agenda opcional en n8n</h2>
+  <p>Si creas una clave en <a href="/n8n">Agenda con n8n</a>, guardamos su huella SHA-256, la cuenta asociada y la fecha de caducidad. La clave permite leer solo los eventos pendientes de los próximos 14 días. Quien tenga la clave podrá consultarlos hasta que caduque o la revoques.</p>
+  <p>El flujo real envía a tu instancia de n8n el nombre de la actividad, la asignatura, el identificador de evento y el plazo. Si usas n8n Cloud, el proveedor procesa esos datos según la configuración de tu espacio. Revocar la clave detiene consultas futuras. Para eliminar copias anteriores revisa el historial y las credenciales de n8n.</p>
   <h2>Qué no se guarda</h2>
   <ul>
     <li>Tu contraseña de eGela: va directamente de tu navegador a eGela y nunca pasa por este servidor.</li>
