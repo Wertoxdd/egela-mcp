@@ -11,6 +11,7 @@ const fecha=(t:Date)=>t.toLocaleString("es-ES",{timeZone:"Europe/Madrid",dateSty
 <Base title="Automatiza tu agenda con n8n">
  <p class="etiqueta">eGela Connect · n8n Cloud</p>
  <h1>Tu agenda en n8n</h1>
+ <p><a href="#calendar">Prueba cómo se actualizaría Google Calendar ↓</a></p>
  <p class="entradilla">Prepara un resumen de los próximos 14 días. El flujo destaca lo que vence hoy y mañana. Tú decides si lo conectas a otro servicio.</p>
  <section class="bloque">
    <h2>1. Prueba con datos ficticios</h2>
@@ -49,7 +50,43 @@ const fecha=(t:Date)=>t.toLocaleString("es-ES",{timeZone:"Europe/Madrid",dateSty
    </ol>
    <p>El flujo prepara los datos. No envía mensajes ni modifica calendarios. Para detenerlo, desactívalo en n8n y revoca la clave aquí.</p>
  </section>
+ <section class="bloque" id="calendar">
+   <h2>4. Lleva las entregas a Google Calendar</h2>
+   <p>Prueba con una entrega ficticia. La demo funciona en este navegador sin conectar ninguna cuenta.</p>
+   <div class="ensayo">
+     <strong>Proyecto · Presentación en grupo</strong>
+     <p id="resultado" role="status">Plazo en eGela · 12 de marzo a las 16:00. Calendario vacío.</p>
+     <div class="acciones">
+       <button type="button" id="simular">Simular primera sincronización</button>
+       <button type="button" id="reiniciar" class="secundario">Reiniciar</button>
+     </div>
+   </div>
+   <h3>Configura tu propio calendario</h3>
+   <a class="boton" href="/agenda-n8n?plantilla=calendar" download>Descargar flujo de Google Calendar</a>
+   <ol>
+     <li>Crea en Google Calendar un calendario privado solo para esta cuenta de eGela. En sus ajustes, busca «Integrar el calendario» y copia el ID que termina en <code>@group.calendar.google.com</code>.</li>
+     <li>Importa el archivo en un flujo nuevo de n8n. Pega el ID en «Destino» → <code>calendario</code>. Deja <code>escribir</code> en <code>false</code>.</li>
+     <li>En «Leer calendario de eGela» usa la credencial Header Auth del paso 3. Conecta la misma cuenta de Google Calendar en «Consultar Google» y «Guardar en Google».</li>
+     <li>Ejecuta a mano y revisa «Comparar». Esta prueba consulta datos reales y busca cada identificador en Google sin guardar eventos. Si la agenda está vacía, el flujo termina en «Preparar actividades».</li>
+     <li>Para guardar los cambios, pon <code>escribir</code> en <code>true</code> y vuelve a ejecutar. Si quieres repetirlo a las 08:00 de Madrid, publica el flujo en n8n.</li>
+   </ol>
+   <p>Google recibirá el identificador, la asignatura, el título y la fecha. Cada plazo ocupa un minuto y deja ese tiempo libre. El flujo actualiza títulos y fechas de los próximos 14 días. Si desaparece una entrega, su evento se conserva. Revisa las cancelaciones a mano.</p>
+ </section>
  <script>
+ const pasos=[
+   ["Plazo en eGela · 12 de marzo a las 16:00. Calendario vacío.","Simular primera sincronización"],
+   ["Creado · 12 de marzo a las 16:00. Hay un evento.","Repetir sin cambios"],
+   ["Sin cambios · Sigue habiendo un solo evento el 12 de marzo.","Simular un aplazamiento"],
+   ["Actualizado · El mismo evento pasa al 14 de marzo a las 16:00.","Volver al inicio"]
+ ];
+ let paso=0;
+ function simular(i:number){
+   paso=i;
+   document.getElementById("resultado")!.textContent=pasos[i][0];
+   document.getElementById("simular")!.textContent=pasos[i][1];
+ }
+ document.getElementById("simular")?.addEventListener("click",()=>simular((paso+1)%pasos.length));
+ document.getElementById("reiniciar")?.addEventListener("click",()=>simular(0));
  const el=(id:string)=>document.getElementById(id);
  const crear=el("crear") as HTMLButtonElement|null;
  const revocar=el("revocar") as HTMLButtonElement|null;
@@ -93,4 +130,7 @@ const fecha=(t:Date)=>t.toLocaleString("es-ES",{timeZone:"Europe/Madrid",dateSty
   main section.bloque a.boton[download]:hover { background: #ffeaab; }
   main section.bloque li + li { margin-top: .75rem; }
   #clave { width: 100%; }
+  #calendar { scroll-margin-top: 2rem; overflow-wrap: anywhere; }
+  #calendar .ensayo { padding: 1rem; border: 2px dashed currentColor; margin: 1rem 0 2rem; }
+  #calendar .acciones > *, #calendar a.boton { white-space: normal; max-width: 100%; }
 </style>
