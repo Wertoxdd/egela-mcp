@@ -27,3 +27,14 @@ export function exportar(lista:ReturnType<typeof seleccionar>,detalles:boolean,d
   }
   return [...lineas,"END:VCALENDAR"].map(plegar).join("\r\n")+"\r\n";
 }
+
+export function calendarioEstudio(sesiones:import("./plan.ts").Sesion[],detalles:boolean,demo:boolean,ahora=Date.now()){
+  const lineas=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//eGela Connect//Estudio//ES","CALSCALE:GREGORIAN"];
+  for(const s of sesiones){
+    const titulo=(demo?"[Ejemplo] ":"")+"Estudio"+(detalles?" · "+s.tarea.nombre:"");
+    lineas.push("BEGIN:VEVENT","UID:estudio-"+s.inicio+"@egela-mcp.vercel.app","DTSTAMP:"+utc(ahora),
+      "DTSTART:"+utc(s.inicio),"DTEND:"+utc(s.fin),"SUMMARY:"+escapar(titulo),
+      "CLASS:PRIVATE","TRANSP:OPAQUE","END:VEVENT");
+  }
+  return [...lineas,"END:VCALENDAR"].map(plegar).join("\r\n")+"\r\n";
+}

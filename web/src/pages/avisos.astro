@@ -1,13 +1,16 @@
 ---
+import Plan from "../components/Plan.astro";
 import Base from "../layouts/Base.astro";
 ---
 <Base title="Mis avisos">
  <div id="panel">
   <p class="etiqueta">eGela Connect · UPV/EHU</p>
-  <h1>Mis avisos</h1>
+  <h1>Mi agenda</h1>
+  <p><a href="#plan">Organizar mi semana ↓</a> · <a href="#mensaje">Compartir por WhatsApp</a></p>
   <p>Elige los plazos que quieres recordar o compartir. Empieza por el calendario de eGela y completa la lista con documentos y avisos. Comprueba en la asignatura si ya están entregadas.</p>
   <div class="fila">
    <button id="real">Consultar mi agenda</button>
+   <button class="secundario" id="vacia">Agenda manual</button>
    <button class="secundario" id="demo">Usar ejemplo</button>
   </div>
   <p id="fuente" role="status">Cargando ejemplo…</p>
@@ -46,7 +49,8 @@ import Base from "../layouts/Base.astro";
    </div>
    <div id="lista"></div>
   </fieldset>
-  <section class="borrador">
+  <Plan />
+  <section class="borrador extras" id="mensaje">
    <h2>Tu mensaje</h2>
    <label><input id="detalle" type="checkbox"/> Incluir asignaturas y títulos</label>
    <pre id="texto"></pre>
@@ -69,6 +73,9 @@ import Base from "../layouts/Base.astro";
  </div>
 </Base>
 <script>
+ import { montarPlan } from "../scripts/plan.ts";
+ import { madrid } from "../lib/plan.ts";
+ const plan=montarPlan();
  import { exportar } from "../lib/ical.ts";
  import { ejemplo, seleccionar, mensaje, type Agenda, type Filtro } from "../lib/avisos.ts";
  const el=(id:string)=>document.getElementById(id)!;
@@ -83,6 +90,7 @@ import Base from "../layouts/Base.astro";
  const elegidos=new Set<string>();
  function pintar(){
    const seleccion=lista.filter(e=>elegidos.has(e.id));
+   plan.actualizar(seleccion);
    const texto=mensaje(seleccion,detalle.checked,datos.parcial,esDemo);
    el("texto").textContent=texto||"Selecciona algún plazo para preparar el mensaje.";
    el("estado").textContent="";
@@ -151,12 +159,14 @@ import Base from "../layouts/Base.astro";
  function iniciar(d:Agenda){
    revision++;
    esDemo=d===ejemplo;
+   plan.iniciar(esDemo,d.parcial);
    datos={...d,eventos:[...d.eventos]};
+   el("documentos").hidden=false;
    limpiarBusqueda();
    curso.replaceChildren(new Option("Todas las asignaturas",""));
    for(const nombre of new Set(datos.eventos.map(e=>e.asignatura)))curso.add(new Option(nombre,nombre));
    detalle.checked=false;
-   filtro.value="hitos";
+   filtro.value="todo";
    boton("real").disabled=false;
    el("login").hidden=true;
    el("fuente").textContent=(d===ejemplo?"Ejemplo ficticio":"Agenda personal")+" · "+d.desde+" (Madrid)"+(d.parcial?" · Lista parcial. Revisa eGela.":"");
@@ -288,6 +298,13 @@ import Base from "../layouts/Base.astro";
      buscar.disabled=false;
      el("fuente").textContent="No se pudo consultar la agenda. Sigues viendo datos ficticios. Vuelve a intentarlo en un minuto.";
    }
+ };
+ boton("vacia").onclick=()=>{
+   iniciar({...ejemplo,desde:madrid(Date.now()),eventos:[]});
+   el("fuente").textContent="Agenda manual · Solo en esta página.";
+   el("documentos").hidden=true;
+   el("plan").scrollIntoView();
+   (el("manual") as HTMLFormElement).querySelector("input")?.focus({preventScroll:true});
  };
  boton("demo").onclick=()=>iniciar(ejemplo);
  boton("todos").onclick=()=>{
