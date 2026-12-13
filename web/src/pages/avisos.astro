@@ -12,6 +12,12 @@ import Base from "../layouts/Base.astro";
   </div>
   <p id="fuente" role="status">Cargando ejemplo…</p>
   <p hidden id="login"><a href="/mis-datos">Entra en Mis datos</a> y vuelve para consultar tu agenda.</p>
+  <section class="semana">
+   <h2>Tu semana</h2>
+   <p id="proximo"></p>
+   <div id="dias" aria-label="Plazos por día"></div>
+   <p id="consejo"></p>
+  </section>
   <fieldset>
    <legend>¿Qué quieres ver?</legend>
    <div class="fila">
@@ -20,6 +26,7 @@ import Base from "../layouts/Base.astro";
      <option value="semana">Hasta dentro de 7 días</option>
      <option value="todo">Próximos 14 días</option>
     </select>
+    <select id="curso" aria-label="Asignatura"></select>
     <button class="secundario" id="todos">Quitar selección</button>
    </div>
    <div id="lista"></div>
@@ -52,6 +59,7 @@ import Base from "../layouts/Base.astro";
  const el=(id:string)=>document.getElementById(id)!;
  const boton=(id:string)=>el(id) as HTMLButtonElement;
  const filtro=el("filtro") as HTMLSelectElement;
+ const curso=el("curso") as HTMLSelectElement;
  const detalle=el("detalle") as HTMLInputElement;
  let datos:Agenda=ejemplo;
  let lista:ReturnType<typeof seleccionar>=[];
@@ -70,8 +78,31 @@ import Base from "../layouts/Base.astro";
    boton("todos").disabled=!lista.length;
    boton("todos").textContent=elegidos.size?"Quitar selección":"Seleccionar todo";
  }
+ function semana(){
+   const todos=seleccionar(datos,"todo").filter(e=>!curso.value||curso.value===e.asignatura);
+   const primero=todos[0];
+   el("proximo").textContent=primero?"Próximo plazo · "+primero.fecha+" · "+primero.asignatura+" — "+primero.titulo:"No hay plazos en los próximos 14 días para esta selección.";
+   const dias=el("dias");
+   dias.replaceChildren();
+   const base=Date.parse(datos.desde.slice(0,10)+"T00:00:00Z");
+   const formato=new Intl.DateTimeFormat("es-ES",{weekday:"short",day:"numeric",timeZone:"UTC"});
+   const cantidades=Array.from({length:7},(_,i)=>todos.filter(e=>e.dias===i).length);
+   const pico=Math.max(...cantidades);
+   cantidades.forEach((cantidad,i)=>{
+     const celda=document.createElement("div");
+     const n=document.createElement("strong");
+     n.textContent=String(cantidad);
+     const fecha=formato.format(base+i*86400000);
+     celda.append(fecha,n);
+     if(cantidad)celda.className=cantidad===pico?"pico":"activo";
+     dias.append(celda);
+   });
+   const sugerencia=pico>1?"Hay "+pico+" plazos el "+formato.format(base+cantidades.indexOf(pico)*86400000)+". Reserva dos bloques de 25 minutos para revisar las entregas.":primero?"Si aún necesitas prepararlo, dedica 25 minutos al próximo plazo y 5 a comprobar los requisitos.":"";
+   el("consejo").textContent=sugerencia;
+ }
  function mostrar(){
-   lista=seleccionar(datos,filtro.value as Filtro);
+   semana();
+   lista=seleccionar(datos,filtro.value as Filtro).filter(e=>!curso.value||e.asignatura===curso.value);
    elegidos.clear();
    const zona=el("lista");
    zona.replaceChildren();
@@ -95,6 +126,8 @@ import Base from "../layouts/Base.astro";
  function iniciar(d:Agenda){
    revision++;
    datos=d;
+   curso.replaceChildren(new Option("Todas las asignaturas",""));
+   for(const nombre of new Set(datos.eventos.map(e=>e.asignatura)))curso.add(new Option(nombre,nombre));
    detalle.checked=false;
    filtro.value="hitos";
    boton("real").disabled=false;
@@ -129,6 +162,7 @@ import Base from "../layouts/Base.astro";
  };
  detalle.onchange=pintar;
  filtro.onchange=mostrar;
+ curso.onchange=mostrar;
  boton("ics").onclick=()=>{
    const ics=exportar(lista.filter(e=>elegidos.has(e.id)),detalle.checked,datos===ejemplo);
    const url=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));
@@ -161,6 +195,14 @@ import Base from "../layouts/Base.astro";
  #lista label {border-bottom:2px solid #434474;padding:.8rem;background:#14142a;transition:background .15s}
  #lista label:has(:checked) {background:#232449;box-shadow:inset 4px 0 #83eed4}
  #panel .borrador {background:#171730;border:3px solid #565688;padding:clamp(.85rem,3vw,1.5rem);box-shadow:6px 6px #09091c}
+ #panel .semana {margin:1.75rem 0;padding:1rem;background:#1e2040;border-top:4px solid #a68eff}
+ #panel #dias {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+ #panel #dias div {text-align:center;background:#10132b;color:#cacdea;padding:.55rem .1rem;font-size:clamp(.72rem,2.4vw,.95rem);line-height:1.3}
+ #panel #dias strong {display:block;font:1.4rem var(--pixel);color:inherit;margin-top:.45rem}
+ #panel #dias .pico {background:#ffd46b;color:#191534}
+ #panel #dias .activo {background:#88edcf;color:#191534}
+ #panel #consejo {margin:.9rem 0 0;color:#d1d6ff}
+ #panel #curso {min-width:0;text-overflow:ellipsis}
  #panel .extras {margin-top:2rem}
  #panel h2 {margin-top:0}
  #panel pre {white-space:pre-wrap;overflow-wrap:anywhere;background:#c1f5df;color:#10243a;font:inherit;padding:1rem;box-shadow:4px 4px #306064;user-select:all}
