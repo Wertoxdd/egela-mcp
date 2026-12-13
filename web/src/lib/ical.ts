@@ -16,11 +16,13 @@ function plegar(linea:string){
 export function exportar(lista:ReturnType<typeof seleccionar>,detalles:boolean,demo:boolean,ahora=Date.now()){
   const lineas=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//eGela Connect//Agenda//ES","CALSCALE:GREGORIAN"];
   for(const e of lista){
-    if(!/^(?:demo|moodle)-\d+$/.test(e.id))throw new Error("Identificador no válido");
+    if(!/^(?:(?:demo|moodle)-\d+|pdf-[a-f0-9]{20})$/.test(e.id))throw new Error("Identificador no válido");
     const inicio=Date.parse(e.instante);
+    const fecha=e.fecha.slice(0,10);
+    if(!e.instante&&(!e.id.startsWith("pdf-")||!/^\d{4}-\d{2}-\d{2}$/.test(fecha)))throw new Error("Falta la fecha");
     const titulo=(demo?"[Ejemplo] ":"")+(detalles?e.asignatura+" — "+e.titulo:"Plazo de eGela");
     lineas.push("BEGIN:VEVENT","UID:"+e.id+"@egela-mcp.vercel.app","DTSTAMP:"+utc(ahora),
-      "DTSTART:"+utc(inicio),"DTEND:"+utc(inicio+60000),"SUMMARY:"+escapar(titulo),
+      ...(e.instante?["DTSTART:"+utc(inicio),"DTEND:"+utc(inicio+60000)]:["DTSTART;VALUE=DATE:"+fecha.replaceAll("-","")]),"SUMMARY:"+escapar(titulo),
       "CLASS:PRIVATE","TRANSP:TRANSPARENT","END:VEVENT");
   }
   return [...lineas,"END:VCALENDAR"].map(plegar).join("\r\n")+"\r\n";

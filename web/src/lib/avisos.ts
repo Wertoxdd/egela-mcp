@@ -9,14 +9,14 @@ export function seleccionar(datos:Agenda,filtro:Filtro){
     if(vistos.has(e.id)||!(e.dias>=0 && e.dias<=14))return false;
     vistos.add(e.id);
     return filtro==="todo" || (filtro==="semana"?e.dias<=7:[0,1,3,7].includes(e.dias));
-  }).sort((a,b)=>a.instante.localeCompare(b.instante));
+  }).sort((a,b)=>a.fecha.localeCompare(b.fecha));
 }
 
 export function mensaje(lista:ReturnType<typeof seleccionar>,detalles:boolean,parcial:boolean,demo:boolean){
   if(!lista.length)return "";
   const lineas=[(demo?"[Ejemplo] ":"")+"Agenda de eGela · Hora de Madrid"];
   for(const e of lista){
-    const fecha=e.fecha.slice(8,10)+"/"+e.fecha.slice(5,7)+" "+e.fecha.slice(11,16);
+    const fecha=e.fecha.slice(8,10)+"/"+e.fecha.slice(5,7)+" "+(e.fecha.slice(11,16)||"sin hora");
     const cuando=e.dias===0?"Hoy":e.dias===1?"Mañana":"En "+e.dias+" días";
     lineas.push(cuando+" ("+fecha+")"+(detalles?" · "+e.asignatura+" — "+e.titulo:""));
   }

@@ -62,7 +62,7 @@ export function detectar(text: string, from: string, to: string) {
         continue;
       const after = s.slice(start + m[0].length);
       const time = after.match(
-        /^(?:,? (?:a las |hasta las |a la |antes de las )?)([01]?\d|2[0-3]):([0-5]\d)\b/,
+        /^(?:,? (?:a las |hasta las |a la |antes de las )?)([01]?\d|2[0-3])(?:[:h]([0-5]\d)(?:h)?|\s*h(?:oras?)?)\b/,
       );
       const excerpt = clean(
         redact(sentence)
@@ -73,7 +73,7 @@ export function detectar(text: string, from: string, to: string) {
         kind,
         date,
         inferred: !year,
-        time: time ? time[1].padStart(2, "0") + ":" + time[2] : "",
+        time: time ? time[1].padStart(2, "0") + ":" + (time[2] ?? "00") : "",
         excerpt,
       });
     }
@@ -81,7 +81,7 @@ export function detectar(text: string, from: string, to: string) {
   return found;
 }
 
-const rank = (f: FileRef) => {
+export const rank = (f: FileRef) => {
   const name = normalize(f.filename + " " + f.module);
   if (/examen|azterketa|presentacion|aurkezpen|entrega|plazo|fecha|condicion|epea|egutegi/.test(name))
     return 3;
@@ -94,6 +94,15 @@ const rank = (f: FileRef) => {
   return /guia|calendario|programa|cronograma|gida/.test(name) ? 1 : 0;
 };
 
+export type Coincidencia = ReturnType<typeof detectar>[number] & {
+  asignatura:string; curso:number; fuente:string;
+};
+export interface Revision {
+  resultados:Coincidencia[];
+  documento?:string;
+  cobertura?:string;
+}
+
 export async function explorar(
   c: EgelaClient,
   courses: Course[],
@@ -103,6 +112,7 @@ export async function explorar(
   to: string,
   inicio: string,
   fin: string,
+  revision?: Revision,
 ) {
   const rows = new Map<string, string>();
   const files: FileRef[] = [];
@@ -116,6 +126,7 @@ export async function explorar(
     if (h.time && ((h.date === from && h.time < inicio) || (h.date === to && h.time > fin))) return;
     const key = [h.date, h.time, course.id, h.kind, normalize(source), normalize(excerpt)].join("|");
     if (rows.has(key)) return;
+    revision?.resultados.push({...h,curso:course.id,asignatura:clean(shorten(course.fullname,100)),fuente:clean(source)});
     const title = h.kind + " · " + clean(shorten(course.fullname, 100));
     rows.set(
       key,
@@ -145,7 +156,7 @@ export async function explorar(
     await Promise.all(
       selected.slice(i, i + 2).map(async (course) => {
         try {
-          const news = await c.newsDiscussions([course.id], 5);
+          const news = revision?.documento ? [] : await c.newsDiscussions([course.id], 5);
           for (const n of news.slice(0, 5)) {
             if (n.courseId !== course.id) continue;
             notices++;
@@ -159,7 +170,7 @@ export async function explorar(
           failed(e);
         }
         try {
-          files.push(...(await c.files(course)).filter((f) => /\.(pdf|docx|txt|html?)$/i.test(f.filename)));
+          files.push(...(await c.files(course)).filter((f) => (!revision?.documento || revision.documento === f.id) && /\.(pdf|docx|txt|html?)$/i.test(f.filename)));
         } catch (e) {
           failed(e);
         }
@@ -194,7 +205,7 @@ export async function explorar(
         continue;
       }
       docs++;
-      if (res.total > 10) partial = true;
+      if (res.total > res.pages.length) partial = true;
       for (const p of res.pages) {
         if (c.deadline?.aborted) {
           partial = true;
@@ -219,6 +230,7 @@ export async function explorar(
     " documentos leídos" +
     (partial ? " · cobertura parcial" : "") +
     (lines.length > 12 ? " · se muestran 12 de " + lines.length : "");
+  if(revision)revision.cobertura=summary;
   return [
     summary,
     ...(lines.length
