@@ -5,13 +5,28 @@ import Base from "../layouts/Base.astro";
  <div id="panel">
   <p class="etiqueta">eGela Connect · UPV/EHU</p>
   <h1>Mis avisos</h1>
-  <p>Elige los plazos que quieres recordar o compartir. Solo aparecen actividades del calendario de eGela. Comprueba en la asignatura si ya están entregadas.</p>
+  <p>Elige los plazos que quieres recordar o compartir. Empieza por el calendario de eGela y completa la lista con documentos y avisos. Comprueba en la asignatura si ya están entregadas.</p>
   <div class="fila">
    <button id="real">Consultar mi agenda</button>
    <button class="secundario" id="demo">Usar ejemplo</button>
   </div>
   <p id="fuente" role="status">Cargando ejemplo…</p>
   <p hidden id="login"><a href="/mis-datos">Entra en Mis datos</a> y vuelve para consultar tu agenda.</p>
+  <details id="documentos">
+   <summary>Buscar plazos en PDF y avisos</summary>
+   <p>Busca entregas, exámenes y presentaciones de los próximos 14 días. La revisión automática lee hasta 5 avisos por asignatura y 4 documentos en total. Puedes elegir un archivo concreto.</p>
+   <p>Se revisan las primeras 10 páginas de archivos de hasta 4 MB con texto legible. Las imágenes escaneadas pueden quedar fuera.</p>
+   <div id="opciones" hidden>
+    <label for="materia">Asignatura</label>
+    <select id="materia"><option value="">Todas las activas (hasta 12)</option></select>
+    <label for="archivo">Documento</label>
+    <select id="archivo" disabled><option value="">Búsqueda automática</option></select>
+   </div>
+   <button id="buscar">Probar con un PDF ficticio</button>
+   <p id="cobertura" role="status"></p>
+   <div id="hallazgos"></div>
+   <p>Comprueba la fuente antes de añadir una fecha. El estado de entrega es desconocido. Los cambios solo duran hasta que recargues o vuelvas a consultar la agenda. Los plazos sin hora se exportan como eventos de día completo.</p>
+  </details>
   <section class="semana">
    <h2>Tu semana</h2>
    <p id="proximo"></p>
@@ -62,12 +77,13 @@ import Base from "../layouts/Base.astro";
  const curso=el("curso") as HTMLSelectElement;
  const detalle=el("detalle") as HTMLInputElement;
  let datos:Agenda=ejemplo;
+ let esDemo=true;
  let lista:ReturnType<typeof seleccionar>=[];
  let revision=0;
  const elegidos=new Set<string>();
  function pintar(){
    const seleccion=lista.filter(e=>elegidos.has(e.id));
-   const texto=mensaje(seleccion,detalle.checked,datos.parcial,datos===ejemplo);
+   const texto=mensaje(seleccion,detalle.checked,datos.parcial,esDemo);
    el("texto").textContent=texto||"Selecciona algún plazo para preparar el mensaje.";
    el("estado").textContent="";
    const largo=encodeURIComponent(texto).length>1800;
@@ -100,7 +116,7 @@ import Base from "../layouts/Base.astro";
    const sugerencia=pico>1?"Hay "+pico+" plazos el "+formato.format(base+cantidades.indexOf(pico)*86400000)+". Reserva dos bloques de 25 minutos para revisar las entregas.":primero?"Si aún necesitas prepararlo, dedica 25 minutos al próximo plazo y 5 a comprobar los requisitos.":"";
    el("consejo").textContent=sugerencia;
  }
- function mostrar(){
+ function mostrar(seleccion?:Set<string>){
    semana();
    lista=seleccionar(datos,filtro.value as Filtro).filter(e=>!curso.value||e.asignatura===curso.value);
    elegidos.clear();
@@ -111,13 +127,22 @@ import Base from "../layouts/Base.astro";
      const label=document.createElement("label");
      const check=document.createElement("input");
      check.type="checkbox";
-     check.checked=true;
-     elegidos.add(e.id);
+     check.checked=!seleccion||seleccion.has(e.id);
+     if(check.checked)elegidos.add(e.id);
      check.onchange=()=>{if(check.checked)elegidos.add(e.id);else elegidos.delete(e.id);pintar()};
      const texto=document.createElement("span");
      const fecha=document.createElement("strong");
-     fecha.textContent=(e.dias===0?"Hoy":e.dias===1?"Mañana":"En "+e.dias+" días")+" · "+e.fecha.slice(8,10)+"/"+e.fecha.slice(5,7)+" · "+e.fecha.slice(11,16);
+     fecha.textContent=(e.dias===0?"Hoy":e.dias===1?"Mañana":"En "+e.dias+" días")+" · "+e.fecha.slice(8,10)+"/"+e.fecha.slice(5,7)+" · "+(e.fecha.slice(11,16)||"sin hora");
      texto.append(fecha,document.createElement("br"),e.asignatura+" — "+e.titulo);
+     if(e.id.startsWith("pdf-")){
+       const quitar=document.createElement("button");
+       quitar.className="secundario";
+       quitar.textContent="Quitar de la agenda";
+       quitar.onclick=()=>cambiar(e,false);
+       label.append(check,texto);
+       zona.append(label,quitar);
+       continue;
+     }
      label.append(check,texto);
      zona.append(label);
    }
@@ -125,7 +150,9 @@ import Base from "../layouts/Base.astro";
  }
  function iniciar(d:Agenda){
    revision++;
-   datos=d;
+   esDemo=d===ejemplo;
+   datos={...d,eventos:[...d.eventos]};
+   limpiarBusqueda();
    curso.replaceChildren(new Option("Todas las asignaturas",""));
    for(const nombre of new Set(datos.eventos.map(e=>e.asignatura)))curso.add(new Option(nombre,nombre));
    detalle.checked=false;
@@ -135,10 +162,119 @@ import Base from "../layouts/Base.astro";
    el("fuente").textContent=(d===ejemplo?"Ejemplo ficticio":"Agenda personal")+" · "+d.desde+" (Madrid)"+(d.parcial?" · Lista parcial. Revisa eGela.":"");
    mostrar();
  }
+ type Hallazgo=Agenda["eventos"][number]&{fuente:string;cita:string;inferido:boolean;horaAmbigua:boolean};
+ const materia=el("materia") as HTMLSelectElement;
+ const archivo=el("archivo") as HTMLSelectElement;
+ const buscar=boton("buscar");
+ let resultados:Hallazgo[]=[];
+ let cargado=false;
+ function limpiarBusqueda(){
+   resultados=[];
+   materia.disabled=false;
+   cargado=false;
+   el("opciones").hidden=true;
+   el("hallazgos").replaceChildren();
+   el("cobertura").textContent=esDemo?"Ejemplo ficticio. Para buscar en tus documentos, pulsa Consultar mi agenda.":"";
+   materia.replaceChildren(new Option("Todas las activas (hasta 12)",""));
+   archivo.replaceChildren(new Option("Búsqueda automática",""));
+   archivo.disabled=true;
+   buscar.disabled=false;
+   buscar.textContent=esDemo?"Probar con un PDF ficticio":"Elegir asignatura o documento";
+ }
+ function cambiar(e:Agenda["eventos"][number],alta:boolean){
+   datos.eventos=datos.eventos.filter(x=>x.id!==e.id);
+   if(alta)datos.eventos.push({id:e.id,fecha:e.fecha,instante:e.instante,asignatura:e.asignatura,titulo:e.titulo});
+   curso.replaceChildren(new Option("Todas las asignaturas",""));
+   for(const nombre of new Set(datos.eventos.map(x=>x.asignatura)))curso.add(new Option(nombre,nombre));
+   filtro.value="todo";
+   detalle.checked=false;
+   const mantener=new Set(elegidos);
+   if(alta)mantener.add(e.id);
+   mostrar(mantener);
+   tarjetas();
+ }
+ function tarjetas(){
+   const zona=el("hallazgos");
+   zona.replaceChildren();
+   for(const h of resultados){
+     const card=document.createElement("article");
+     const titulo=document.createElement("strong");
+     titulo.textContent=h.titulo+" · "+h.asignatura+" · "+h.fecha+(!h.instante?" · sin hora":"")+(h.inferido?" · año deducido":"");
+     const cita=document.createElement("p");
+     cita.textContent="«"+h.cita+"»";
+     const origen=document.createElement("small");
+     origen.textContent=h.fuente;
+     const existe=datos.eventos.some(e=>e.id===h.id);
+     const coincide=datos.eventos.find(e=>e.id!==h.id&&e.asignatura===h.asignatura&&e.fecha.slice(0,10)===h.fecha.slice(0,10));
+     const nota=document.createElement("p");
+     nota.textContent=(h.horaAmbigua?"Hora dudosa por cambio horario. ":"")+(coincide?"También figura ese día «"+coincide.titulo+"». Comprueba si es el mismo plazo.":"");
+     const accion=document.createElement("button");
+     accion.textContent=existe?"Quitar de la agenda":coincide?"Añadir como otro plazo":"Añadir a mi agenda";
+     accion.onclick=()=>cambiar(h,!existe);
+     card.append(titulo,cita,origen,nota,accion);
+     zona.append(card);
+   }
+ }
+ async function consultar(accion:string){
+   const id=revision;
+   buscar.disabled=materia.disabled=archivo.disabled=true;
+   resultados=[];
+   tarjetas();
+   el("cobertura").textContent=accion==="revisar"?"Revisando las fuentes…":"Consultando eGela…";
+   try{
+     const r=await fetch("/revisar-plazos",{method:"POST",headers:{"Content-Type":"application/json"},
+       body:JSON.stringify({accion,curso:materia.value,archivo:archivo.value}),cache:"no-store"});
+     const d=await r.json();
+     if(id!==revision)return;
+     if(!r.ok){
+       if(r.status===401)el("login").hidden=false;
+       el("cobertura").textContent=d.error||"Revisión no disponible.";
+       return;
+     }
+     el("cobertura").textContent="";
+     if(accion==="cursos"){
+       for(const c of d.cursos)materia.add(new Option(c.nombre,c.id));
+       el("opciones").hidden=false;
+       cargado=true;
+       buscar.textContent="Buscar plazos";
+     }else if(accion==="archivos"){
+       for(const a of d.archivos){
+         const o=new Option(a.nombre+(a.grande?" · excede 4 MB":""),a.id);
+         o.disabled=a.grande;
+         archivo.add(o);
+       }
+     }else{
+       resultados=d.resultados;
+       el("cobertura").textContent=d.cobertura+(resultados.length?"":" · Sin fechas detectadas en lo revisado.");
+       tarjetas();
+     }
+   }catch{
+     if(id===revision)el("cobertura").textContent="No se pudo consultar eGela. Inténtalo de nuevo.";
+   }finally{
+     if(id===revision){buscar.disabled=materia.disabled=false;archivo.disabled=archivo.options.length<=1}
+   }
+ }
+ materia.onchange=()=>{
+   archivo.replaceChildren(new Option("Búsqueda automática",""));
+   archivo.disabled=true;
+   resultados=[];
+   tarjetas();
+   el("cobertura").textContent="";
+   if(materia.value)void consultar("archivos");
+ };
+ archivo.onchange=()=>{resultados=[];tarjetas();el("cobertura").textContent=""};
+ buscar.onclick=()=>{
+   if(!esDemo){void consultar(cargado?"revisar":"cursos");return}
+   resultados=[{id:"pdf-00000000000000000001",asignatura:"Seminario",titulo:"Entrega",fecha:"2027-03-05",instante:"",
+     cita:"La entrega del informe será el 5 de marzo.",fuente:"Ejemplo ficticio · Guía del seminario.pdf · p. 2",inferido:true,horaAmbigua:false}];
+   el("cobertura").textContent="Simulación · Un plazo fuera del calendario.";
+   tarjetas();
+ };
  boton("real").onclick=async()=>{
    iniciar(ejemplo);
    const id=revision;
    boton("real").disabled=true;
+   buscar.disabled=true;
    el("fuente").textContent="Consultando eGela… Se muestra el ejemplo mientras tanto.";
    try{
      const r=await fetch("/agenda-n8n",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accion:"consultar"}),cache:"no-store"});
@@ -149,6 +285,7 @@ import Base from "../layouts/Base.astro";
    }catch{
      if(id!==revision)return;
      boton("real").disabled=false;
+     buscar.disabled=false;
      el("fuente").textContent="No se pudo consultar la agenda. Sigues viendo datos ficticios. Vuelve a intentarlo en un minuto.";
    }
  };
@@ -161,14 +298,14 @@ import Base from "../layouts/Base.astro";
    pintar();
  };
  detalle.onchange=pintar;
- filtro.onchange=mostrar;
- curso.onchange=mostrar;
+ filtro.onchange=()=>mostrar();
+ curso.onchange=()=>mostrar();
  boton("ics").onclick=()=>{
-   const ics=exportar(lista.filter(e=>elegidos.has(e.id)),detalle.checked,datos===ejemplo);
+   const ics=exportar(lista.filter(e=>elegidos.has(e.id)),detalle.checked,esDemo);
    const url=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));
    const a=document.createElement("a");
    a.href=url;
-   a.download=datos===ejemplo?"egela-ejemplo.ics":"egela-plazos.ics";
+   a.download=esDemo?"egela-ejemplo.ics":"egela-plazos.ics";
    document.body.append(a);
    a.click();
    a.remove();
@@ -195,6 +332,11 @@ import Base from "../layouts/Base.astro";
  #lista label {border-bottom:2px solid #434474;padding:.8rem;background:#14142a;transition:background .15s}
  #lista label:has(:checked) {background:#232449;box-shadow:inset 4px 0 #83eed4}
  #panel .borrador {background:#171730;border:3px solid #565688;padding:clamp(.85rem,3vw,1.5rem);box-shadow:6px 6px #09091c}
+ #documentos {margin:1rem 0;padding:1rem;background:#1e2040;border-left:4px solid #88edcf}
+ #documentos summary {font:1.15rem var(--pixel);color:#88edcf;cursor:pointer}
+ #documentos select {width:100%;margin:.4rem 0 1rem}
+ #hallazgos article {padding:1rem;background:#10132b;margin:1rem 0}
+ #hallazgos small {color:#b9c9ff}
  #panel .semana {margin:1.75rem 0;padding:1rem;background:#1e2040;border-top:4px solid #a68eff}
  #panel #dias {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
  #panel #dias div {text-align:center;background:#10132b;color:#cacdea;padding:.55rem .1rem;font-size:clamp(.72rem,2.4vw,.95rem);line-height:1.3}
