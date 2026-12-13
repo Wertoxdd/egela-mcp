@@ -18,7 +18,9 @@ function menu(valores:number[],actual:number,etiqueta:string,unidad:string,aplic
   return n;
 }
 
+import { aplicar, duraciones, semana, type Perfil } from "../lib/perfiles.ts";
 export function montarPlan(){
+  let bloques=2,examen=4;
   let jornadas:Jornada[]=[], seleccion:Tarea[]=[], manuales:Tarea[]=[];
   let demo=true, referencia=0, serie=0;
   let plan:ReturnType<typeof organizar>={sesiones:[],pendientes:[]};
@@ -37,7 +39,7 @@ export function montarPlan(){
       inicio.type="time"; inicio.value=j.hora;
       inicio.setAttribute("aria-label","Inicio · "+corto(j.dia));
       inicio.onchange=()=>{j.hora=inicio.value;calcular()};
-      const minutos=menu([0,30,60,90,120,150,180,240,300,360],j.minutos,"Disponibilidad · "+corto(j.dia)," min",v=>{j.minutos=v;calcular()});
+      const minutos=menu(duraciones,j.minutos,"Disponibilidad · "+corto(j.dia)," min",v=>{j.minutos=v;calcular()});
       linea.append(crear("span",corto(j.dia)),inicio,minutos);
       zona.append(linea);
     }
@@ -97,7 +99,7 @@ export function montarPlan(){
     const nombre=campo("nombre").value.trim();
     if(!nombre)return;
     const fecha=campo("fecha").value+(campo("hora").value?" "+campo("hora").value:"");
-    manuales.push({nombre,fecha,id:"local-"+(++serie),bloques:2});
+    manuales.push({nombre,fecha,id:"local-"+(++serie),bloques});
     form.reset();filas();
   };
   boton("ajustar").onclick=calcular;
@@ -129,6 +131,13 @@ export function montarPlan(){
     reloj();
   };
   return {
+    horario:()=>semana(jornadas),
+    preferencias(p?:Perfil){
+      bloques=p?.bloques??2;
+      examen=p?.examen??4;
+      jornadas=p?aplicar(jornadas.map(j=>j.dia),p.horario):jornadas.map(({dia})=>({dia,hora:demo?"10:00":"17:00",minutos:90}));
+      horarios();
+    },
     iniciar(esDemo:boolean,parcial:boolean){
       demo=esDemo;referencia=Date.parse("2027-03-01T07:00:00Z");
       manuales=[];esfuerzo.clear();form.reset();titulos.checked=false;reiniciar();
@@ -141,7 +150,7 @@ export function montarPlan(){
     },
     actualizar(eventos:ReturnType<typeof seleccionar>){
       seleccion=eventos.map(e=>({id:e.id,fecha:e.fecha,nombre:e.asignatura+" · "+e.titulo,
-        bloques:esfuerzo.get(e.id)??(/examen|azterketa/i.test(e.titulo)?4:2)}));
+        bloques:esfuerzo.get(e.id)??(/examen|azterketa/i.test(e.titulo)?examen:bloques)}));
       filas();
     }
   };

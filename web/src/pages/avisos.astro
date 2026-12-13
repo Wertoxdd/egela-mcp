@@ -1,12 +1,14 @@
 ---
+import Perfil from "../components/Perfil.astro";
 import Plan from "../components/Plan.astro";
 import Base from "../layouts/Base.astro";
 ---
-<Base title="Mis avisos">
+<Base title="Mi agenda">
  <div id="panel">
   <p class="etiqueta">eGela Connect · UPV/EHU</p>
   <h1>Mi agenda</h1>
   <p><a href="#plan">Organizar mi semana ↓</a> · <a href="#mensaje">Compartir por WhatsApp</a></p>
+  <Perfil />
   <p>Elige los plazos que quieres recordar o compartir. Empieza por el calendario de eGela y completa la lista con documentos y avisos. Comprueba en la asignatura si ya están entregadas.</p>
   <div class="fila">
    <button id="real">Consultar mi agenda</button>
@@ -73,6 +75,8 @@ import Base from "../layouts/Base.astro";
  </div>
 </Base>
 <script>
+ import { montarPerfiles } from "../scripts/perfiles.ts";
+ import "../scripts/instalar.ts";
  import { montarPlan } from "../scripts/plan.ts";
  import { madrid } from "../lib/plan.ts";
  const plan=montarPlan();
@@ -88,6 +92,7 @@ import Base from "../layouts/Base.astro";
  let lista:ReturnType<typeof seleccionar>=[];
  let revision=0;
  const elegidos=new Set<string>();
+ const perfiles=montarPerfiles(plan,filtro,()=>mostrar(new Set(elegidos)));
  function pintar(){
    const seleccion=lista.filter(e=>elegidos.has(e.id));
    plan.actualizar(seleccion);
@@ -166,7 +171,7 @@ import Base from "../layouts/Base.astro";
    curso.replaceChildren(new Option("Todas las asignaturas",""));
    for(const nombre of new Set(datos.eventos.map(e=>e.asignatura)))curso.add(new Option(nombre,nombre));
    detalle.checked=false;
-   filtro.value="todo";
+   perfiles.restaurar();
    boton("real").disabled=false;
    el("login").hidden=true;
    el("fuente").textContent=(d===ejemplo?"Ejemplo ficticio":"Agenda personal")+" · "+d.desde+" (Madrid)"+(d.parcial?" · Lista parcial. Revisa eGela.":"");
@@ -299,10 +304,13 @@ import Base from "../layouts/Base.astro";
      el("fuente").textContent="No se pudo consultar la agenda. Sigues viendo datos ficticios. Vuelve a intentarlo en un minuto.";
    }
  };
- boton("vacia").onclick=()=>{
+ function manual(){
    iniciar({...ejemplo,desde:madrid(Date.now()),eventos:[]});
    el("fuente").textContent="Agenda manual · Solo en esta página.";
    el("documentos").hidden=true;
+ }
+ boton("vacia").onclick=()=>{
+   manual();
    el("plan").scrollIntoView();
    (el("manual") as HTMLFormElement).querySelector("input")?.focus({preventScroll:true});
  };
@@ -334,7 +342,10 @@ import Base from "../layouts/Base.astro";
    catch{el("estado").textContent="Selecciona el mensaje y cópialo manualmente."}
  };
  addEventListener("pagehide",()=>iniciar(ejemplo));
- iniciar(ejemplo);
+ if(perfiles.manual)manual();else iniciar(ejemplo);
+ if(location.hash==="#preferencias"||location.hash==="#instalar"){
+   (el(location.hash.slice(1)) as HTMLDetailsElement).open=true;
+ }
 </script>
 <style is:global>
  #panel {overflow-wrap:anywhere; max-width:42rem}
