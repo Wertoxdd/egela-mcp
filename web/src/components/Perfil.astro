@@ -1,0 +1,40 @@
+<section class="perfil" aria-label="Personalización">
+ <div class="fila">
+  <img src="/campus-192.png" width="56" height="56" alt="" />
+  <div><strong id="perfil-actual">Sesión temporal</strong><br/><span id="perfil-resumen">Elige tu ritmo de estudio</span></div>
+ </div>
+ <details id="preferencias">
+  <summary>Mis perfiles y preferencias</summary>
+  <p>Guarda hasta ocho rutinas en este navegador. Quien use este dispositivo podrá verlas. No se guardan tareas, documentos ni claves.</p>
+  <label>Perfil activo <select id="perfiles"><option value="">Sesión temporal</option></select></label>
+  <p>El perfil recupera el horario por día de la semana y el filtro de plazos. Puedes ajustar las horas en <a href="#horarios">Tiempo disponible</a> antes de guardar.</p>
+  <form id="guardar-perfil">
+   <label>Nombre del perfil<input id="perfil-nombre" type="text" autocomplete="off" placeholder="Ej. Semana de clases" maxlength="32" required /></label>
+   <label>Al volver a abrir la app<select id="perfil-inicio"><option value="manual">Agenda manual</option><option value="demo">Ejemplo ficticio</option></select></label>
+   <label>Bloques por actividad<select id="perfil-bloques">{Array.from({length:12},(_,i)=><option value={i+1} selected={i===1}>{i+1} · {(i+1)*25} min</option>)}</select></label>
+   <label>Bloques por examen<select id="perfil-examen">{Array.from({length:12},(_,i)=><option value={i+1} selected={i===3}>{i+1} · {(i+1)*25} min</option>)}</select></label>
+   <button>Guardar perfil</button>
+   <button type="button" class="secundario" id="borrar-perfil" disabled>Borrar perfil</button>
+  </form>
+  <p>Usa otro nombre para crear una copia. Los cambios de horario y filtro se guardan al pulsar «Guardar perfil».</p>
+  <p id="perfil-estado" role="status"></p>
+ </details>
+ <details id="instalar">
+  <summary>Instalar eGela Connect</summary>
+  <button hidden id="instalar-app">Instalar en este dispositivo</button>
+  <p id="instalar-estado" role="status">En iPhone abre esta página en Safari y elige Compartir → Añadir a pantalla de inicio. En Android busca «Instalar aplicación» o «Añadir a pantalla de inicio» en el menú del navegador.</p>
+  <p>La agenda necesita conexión. Si el navegador ha preparado el modo sin conexión, podrás seguir usando el temporizador.</p>
+ </details>
+</section>
+<style is:global>
+ #panel .perfil {padding:1rem;margin:1.2rem 0;background:#191d39;border:2px solid #494f85;box-shadow:4px 4px #09091c}
+ #panel .perfil img {image-rendering:pixelated}
+ #panel .perfil .fila>div {flex:1;min-width:0}
+ #panel .perfil summary {cursor:pointer;font:1rem var(--pixel);color:#92f4d9;padding:.9rem 0 0}
+ #panel .perfil label {display:grid;gap:.45rem;min-width:0}
+ #panel .perfil input,#panel .perfil select {box-sizing:border-box;width:100%;margin:0;min-width:0;padding:.65rem}
+ #panel #guardar-perfil {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));gap:1rem}
+ #panel .perfil [hidden]{display:none}
+ #panel #perfil-estado {color:#ffd46b}
+ #instalar-app {margin-top:1rem}
+</style>

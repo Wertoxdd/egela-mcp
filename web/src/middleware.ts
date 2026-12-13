@@ -6,6 +6,8 @@ const CSP = [
   "style-src 'self'",
   "img-src 'self' data:",
   "font-src 'self'",
+  "manifest-src 'self'",
+  "worker-src 'self'",
   "connect-src 'self' https://egela.ehu.eus",
   "form-action 'self'",
   "base-uri 'none'",
