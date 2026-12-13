@@ -18,6 +18,12 @@ export const GET: APIRoute = async ({request,url})=>{
  const db=oauthDeps().db;
  const user=await db.verifyAgendaKey(key);
  if(!user)return error();
+ return consultar(user);
+};
+
+async function consultar(user:string){
+ const db=oauthDeps().db;
+ const error=()=>json({error:"Renueva tu conexión en Mis datos."},401);
  if(!await db.rateHit("agenda:"+user,6,60))return json({error:"Espera un minuto."},429);
  const link=await loadEgelaToken(user);
  if(!link)return error();
@@ -38,6 +44,7 @@ export const POST:APIRoute=async({request,cookies})=>{
  const user=session?await db.verifySession(session):null;
  if(!user)return json({error:"Vuelve a entrar en Mis datos."},401);
  const body=await request.json().catch(()=>null);
+ if(body?.accion==="consultar")return consultar(user);
  if(body?.accion==="revocar"){
    await db.setAgendaKey(user,null);
    return json({ok:true});
