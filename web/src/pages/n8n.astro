@@ -73,6 +73,18 @@ const fecha=(t:Date)=>t.toLocaleString("es-ES",{timeZone:"Europe/Madrid",dateSty
    </ol>
    <p>Google recibirá el identificador, la asignatura, el título y la fecha. Cada plazo ocupa un minuto y deja ese tiempo libre. El flujo actualiza títulos y fechas de los próximos 14 días. Si desaparece una entrega, su evento se conserva. Revisa las cancelaciones a mano.</p>
  </section>
+ <section class="bloque" id="alertas">
+  <h2>5. Detecta cambios sin repetir avisos</h2>
+  <p>Este flujo revisa los próximos 14 días. Prepara un único mensaje con las fechas nuevas, los cambios de plazo y los recordatorios a 7, 3 y 1 día y el mismo día. Cuando no hay nada que destacar, el último nodo no devuelve resultados.</p>
+  <a class="boton" href="/agenda-n8n?plantilla=alertas" download>Descargar avisos inteligentes</a>
+  <ol>
+   <li>Importa el archivo en un flujo aparte. Usa la credencial del paso 3 en «Leer calendario de eGela».</li>
+   <li>Ejecuta a mano y revisa «Detectar cambios». La primera revisión toma la agenda como referencia y solo destaca los plazos cercanos.</li>
+   <li>Para comparar días necesitas publicar el flujo y dejar que se ejecute con el horario configurado. Las pruebas manuales no guardan la referencia.</li>
+  </ol>
+  <p>El flujo viene apagado. Genera un texto con las fechas, sin títulos ni asignaturas. Para recibirlo debes conectar una salida al último nodo. También puedes <a href="/avisos">preparar un mensaje manualmente</a>.</p>
+  <p>n8n conserva los identificadores, instantes y días restantes de la última revisión completa. Usa un flujo por cuenta. Si una actividad desaparece, no se interpreta como entregada. Una respuesta parcial detiene la comparación.</p>
+ </section>
  <script>
  const pasos=[
    ["Plazo en eGela · 12 de marzo a las 16:00. Calendario vacío.","Simular primera sincronización"],
