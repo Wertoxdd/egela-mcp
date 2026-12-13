@@ -1,0 +1,151 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="Mis avisos">
+ <div id="panel">
+  <p class="etiqueta">eGela Connect · UPV/EHU</p>
+  <h1>Mis avisos</h1>
+  <p>Elige los plazos que quieres recordar o compartir. Solo aparecen actividades del calendario de eGela. Comprueba en la asignatura si ya están entregadas.</p>
+  <div class="fila">
+   <button id="real">Consultar mi agenda</button>
+   <button class="secundario" id="demo">Usar ejemplo</button>
+  </div>
+  <p id="fuente" role="status">Cargando ejemplo…</p>
+  <p hidden id="login"><a href="/mis-datos">Entra en Mis datos</a> y vuelve para consultar tu agenda.</p>
+  <fieldset>
+   <legend>¿Qué quieres ver?</legend>
+   <div class="fila">
+    <select id="filtro" aria-label="Plazos">
+     <option value="hitos">Hoy, mañana, en 3 y en 7 días</option>
+     <option value="semana">Hasta dentro de 7 días</option>
+     <option value="todo">Próximos 14 días</option>
+    </select>
+    <button class="secundario" id="todos">Quitar selección</button>
+   </div>
+   <div id="lista"></div>
+  </fieldset>
+  <section class="borrador">
+   <h2>Tu mensaje</h2>
+   <label><input id="detalle" type="checkbox"/> Incluir asignaturas y títulos</label>
+   <pre id="texto"></pre>
+   <p id="cuenta" role="status"></p>
+   <p>Al abrir WhatsApp, el texto de arriba se comparte con WhatsApp en el enlace y puede quedar en tu historial. Tú eliges el chat y confirmas el envío.</p>
+   <div class="fila">
+    <button id="abrir" disabled>Abrir WhatsApp ↗</button>
+    <button id="copiar" class="secundario" disabled>Copiar texto</button>
+   </div>
+   <p id="estado" role="status"></p>
+  </section>
+  <p><a href="/n8n#calendar">Configurar Google Calendar</a> · <a href="/privacidad">Privacidad</a></p>
+  <noscript>Activa JavaScript para preparar tus avisos.</noscript>
+ </div>
+</Base>
+<script>
+ import { ejemplo, seleccionar, mensaje, type Agenda, type Filtro } from "../lib/avisos.ts";
+ const el=(id:string)=>document.getElementById(id)!;
+ const boton=(id:string)=>el(id) as HTMLButtonElement;
+ const filtro=el("filtro") as HTMLSelectElement;
+ const detalle=el("detalle") as HTMLInputElement;
+ let datos:Agenda=ejemplo;
+ let lista:ReturnType<typeof seleccionar>=[];
+ let revision=0;
+ const elegidos=new Set<string>();
+ function pintar(){
+   const seleccion=lista.filter(e=>elegidos.has(e.id));
+   const texto=mensaje(seleccion,detalle.checked,datos.parcial,datos===ejemplo);
+   el("texto").textContent=texto||"Selecciona algún plazo para preparar el mensaje.";
+   el("estado").textContent="";
+   const largo=encodeURIComponent(texto).length>1800;
+   el("cuenta").textContent=seleccion.length+" de "+lista.length+" seleccionados"+(largo?" · Para abrir WhatsApp reduce la selección o copia el texto.":"");
+   boton("abrir").disabled=!texto||largo;
+   boton("copiar").disabled=!texto;
+   boton("todos").disabled=!lista.length;
+   boton("todos").textContent=elegidos.size?"Quitar selección":"Seleccionar todo";
+ }
+ function mostrar(){
+   lista=seleccionar(datos,filtro.value as Filtro);
+   elegidos.clear();
+   const zona=el("lista");
+   zona.replaceChildren();
+   if(!lista.length)zona.textContent=datos.eventos.length?"Nada en este intervalo. Prueba con 14 días.":"No hay actividades en el calendario consultado.";
+   for(const e of lista){
+     const label=document.createElement("label");
+     const check=document.createElement("input");
+     check.type="checkbox";
+     check.checked=true;
+     elegidos.add(e.id);
+     check.onchange=()=>{if(check.checked)elegidos.add(e.id);else elegidos.delete(e.id);pintar()};
+     const texto=document.createElement("span");
+     const fecha=document.createElement("strong");
+     fecha.textContent=(e.dias===0?"Hoy":e.dias===1?"Mañana":"En "+e.dias+" días")+" · "+e.fecha.slice(8,10)+"/"+e.fecha.slice(5,7)+" · "+e.fecha.slice(11,16);
+     texto.append(fecha,document.createElement("br"),e.asignatura+" — "+e.titulo);
+     label.append(check,texto);
+     zona.append(label);
+   }
+   pintar();
+ }
+ function iniciar(d:Agenda){
+   revision++;
+   datos=d;
+   detalle.checked=false;
+   filtro.value="hitos";
+   boton("real").disabled=false;
+   el("login").hidden=true;
+   el("fuente").textContent=(d===ejemplo?"Ejemplo ficticio":"Agenda personal")+" · "+d.desde+" (Madrid)"+(d.parcial?" · Lista parcial. Revisa eGela.":"");
+   mostrar();
+ }
+ boton("real").onclick=async()=>{
+   iniciar(ejemplo);
+   const id=revision;
+   boton("real").disabled=true;
+   el("fuente").textContent="Consultando eGela… Se muestra el ejemplo mientras tanto.";
+   try{
+     const r=await fetch("/agenda-n8n",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({accion:"consultar"}),cache:"no-store"});
+     const d=await r.json();
+     if(id!==revision)return;
+     if(!r.ok){el("login").hidden=r.status!==401;throw new Error(d.error)}
+     iniciar(d);
+   }catch{
+     if(id!==revision)return;
+     boton("real").disabled=false;
+     el("fuente").textContent="No se pudo consultar la agenda. Sigues viendo datos ficticios. Vuelve a intentarlo en un minuto.";
+   }
+ };
+ boton("demo").onclick=()=>iniciar(ejemplo);
+ boton("todos").onclick=()=>{
+   const marcar=!elegidos.size;
+   elegidos.clear();
+   if(marcar)lista.forEach(e=>elegidos.add(e.id));
+   el("lista").querySelectorAll("input").forEach(c=>c.checked=marcar);
+   pintar();
+ };
+ detalle.onchange=pintar;
+ filtro.onchange=mostrar;
+ boton("abrir").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(el("texto").textContent||""),"_blank","noopener,noreferrer");
+ boton("copiar").onclick=async()=>{
+   try{await navigator.clipboard.writeText(el("texto").textContent||"");el("estado").textContent="Texto copiado."}
+   catch{el("estado").textContent="Selecciona el mensaje y cópialo manualmente."}
+ };
+ addEventListener("pagehide",()=>iniciar(ejemplo));
+ iniciar(ejemplo);
+</script>
+<style is:global>
+ #panel {overflow-wrap:anywhere; max-width:42rem}
+ #panel .fila {display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
+ #panel fieldset {border:0;min-width:0;padding:0;margin:1rem 0}
+ #panel legend,#panel strong {color:#ffd46b}
+ #panel legend {font:1.25rem var(--pixel);margin-bottom:1rem}
+ #panel select {padding:.7rem;max-width:100%;font:inherit;background:#191934;color:white;border:2px solid #8781ba}
+ #panel label {display:flex;gap:.8rem;align-items:center;cursor:pointer;margin:0}
+ #panel input[type=checkbox] {width:1.25rem;height:1.25rem;flex:none;accent-color:#86f8cf;margin:0}
+ #lista {margin:1.25rem 0}
+ #lista label {border-bottom:2px solid #434474;padding:.8rem;background:#14142a;transition:background .15s}
+ #lista label:has(:checked) {background:#232449;box-shadow:inset 4px 0 #83eed4}
+ #panel .borrador {background:#171730;border:3px solid #565688;padding:clamp(.85rem,3vw,1.5rem);box-shadow:6px 6px #09091c}
+ #panel h2 {margin-top:0}
+ #panel pre {white-space:pre-wrap;overflow-wrap:anywhere;background:#c1f5df;color:#10243a;font:inherit;padding:1rem;box-shadow:4px 4px #306064;user-select:all}
+ #panel #fuente {color:#a7f8e1}
+ #panel button {white-space:normal;max-width:100%}
+ #panel button:disabled {opacity:.55}
+ #panel :focus-visible {outline:3px solid #f9adfe;outline-offset:4px}
+</style>
