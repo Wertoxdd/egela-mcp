@@ -1,0 +1,67 @@
+<section id="plan" aria-labelledby="plan-titulo">
+ <p class="etiqueta">Campus · 7 días</p>
+ <h2 id="plan-titulo">Plan de estudio</h2>
+ <p id="plan-origen"></p>
+ <p>Un bloque son 25 minutos de estudio y 5 de descanso. Ajusta el tiempo que necesitas y deja a cero los días libres. Horario de Madrid.</p>
+ <details open>
+  <summary>Tiempo disponible</summary>
+  <div id="horarios"></div>
+ </details>
+ <details open>
+  <summary>Bloques que te quedan</summary>
+  <div id="esfuerzo"></div>
+  <p>Los plazos sin hora se preparan antes de ese día. Puedes añadir tareas solo para el plan. Al recargar o cambiar de agenda se borran.</p>
+  <form id="manual">
+   <label>Actividad<input name="nombre" required maxlength="90" placeholder="Ej. Repasar el tema 2" autocomplete="off"/></label>
+   <label>Fecha límite<input name="fecha" type="date" required/></label>
+   <label>Hora opcional<input name="hora" type="time"/></label>
+   <button class="secundario">Añadir actividad</button>
+  </form>
+ </details>
+ <div class="resumen-plan">
+  <strong id="balance" role="status"></strong>
+  <div id="carga"></div>
+  <div id="faltan"></div>
+ </div>
+ <div id="sesiones"></div>
+ <div class="fila">
+  <button id="ajustar" class="secundario">Recalcular desde ahora</button>
+  <button id="exportar-plan" disabled>Descargar sesiones (.ics)</button>
+ </div>
+ <label><input id="titulos-plan" type="checkbox"/> Incluir nombres de actividades en el archivo</label>
+ <p>El archivo reserva solo los minutos de estudio. Es una copia puntual. El plan usa las franjas que indiques y no consulta otras citas de tu calendario.</p>
+ <div class="foco">
+  <h3>Modo concentración</h3>
+  <p id="objetivo">Elige una sesión o empieza un bloque libre.</p>
+  <output id="reloj" aria-live="off">25:00</output>
+  <div class="fila"><button id="tiempo">Empezar</button><button class="secundario" id="reiniciar-foco">Reiniciar</button></div>
+  <p id="fin-foco" role="status"></p>
+ </div>
+</section>
+<style is:global>
+ #plan {margin:2rem 0;padding:clamp(.85rem,3vw,1.5rem);background:#191d39;border:3px solid #7366b4;box-shadow:6px 6px #09091c;scroll-margin-top:1rem}
+ #plan details {background:#12152d;padding:.85rem;margin:.75rem 0}
+ #plan summary {color:#92f4d9;font:1rem var(--pixel);cursor:pointer}
+ #plan .horario,#plan .tarea,#plan .turno {display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;border-bottom:1px solid #414771;padding:.6rem 0}
+ #plan .horario span,#plan .tarea span,#plan .turno span {flex:1 1 6rem;min-width:0}
+ #plan select,#plan input:not([type=checkbox]) {font:inherit;padding:.45rem;min-width:0;max-width:100%;color:#fff;background:#212749;border:1px solid #787fb2;box-sizing:border-box}
+ #plan .tarea select {width:auto}
+ #plan .horario select {width:6.8rem}
+ #plan .horario input {width:6.9rem}
+ #plan #manual {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.8rem;margin:1rem 0;align-items:end}
+ #plan #manual label {display:grid;gap:.35rem;min-width:0}
+ #plan .resumen-plan {padding:1rem;background:#0e1028;margin:1rem 0}
+ #plan #carga {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:.7rem}
+ #plan #carga div {display:grid;gap:.35rem;text-align:center;font-size:.88rem}
+ #plan meter {width:100%;height:1.2rem}
+ #plan #faltan {color:#ffcca7}
+ #plan #faltan p {margin:.75rem 0 0}
+ #plan h3 {color:#98f7dc;font-size:1.12rem;margin:1.2rem 0 .25rem}
+ #plan .fila {margin:1rem 0}
+ #plan .tarea button,#plan .turno button {padding:.6rem;font-size:.9rem}
+ #plan .foco {border-top:2px dashed #7366b4;text-align:center}
+ #plan .foco .fila {justify-content:center}
+ #plan #reloj {display:block;font:clamp(2rem,8vw,3.8rem) var(--pixel);color:#ffd46b}
+ #plan #plan-origen {color:#98f7dc}
+ @media(max-width:520px){#plan .horario span,#plan .turno span {flex-basis:100%}}
+</style>
