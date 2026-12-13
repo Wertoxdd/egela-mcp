@@ -3,9 +3,11 @@ import { COOKIE_SESSION, ipAllowed, json, loadEgelaToken, oauthDeps, sameOrigin 
 import { baseUrl } from "../lib/config.ts";
 import { EgelaAuthError, EgelaClient } from "../lib/egela.ts";
 import { calendarioN8n, plantilla } from "../lib/n8n.ts";
+import { plantillaCalendar } from "../lib/calendar.ts";
 
 export const GET: APIRoute = async ({request,url})=>{
  const modelo=url.searchParams.get("plantilla");
+ if(modelo==="calendar")return json(plantillaCalendar(baseUrl()),200,{"content-disposition":'attachment; filename="egela-google-calendar.json"'});
  if(modelo==="demo"||modelo==="agenda"){
    return json(plantilla(modelo==="demo",baseUrl()),200,{"content-disposition":'attachment; filename="egela-'+modelo+'.json"'});
  }
