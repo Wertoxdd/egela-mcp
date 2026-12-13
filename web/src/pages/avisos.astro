@@ -36,11 +36,18 @@ import Base from "../layouts/Base.astro";
    </div>
    <p id="estado" role="status"></p>
   </section>
-  <p><a href="/n8n#calendar">Configurar Google Calendar</a> · <a href="/privacidad">Privacidad</a></p>
+  <section class="borrador extras">
+   <h2>Tu calendario</h2>
+   <p>Descarga la selección para importarla en el móvil. La casilla de títulos también se aplica al archivo. Es una copia puntual. Si vuelves a importarla, algunas aplicaciones pueden duplicar eventos.</p>
+   <button id="ics" disabled>Descargar calendario (.ics)</button>
+   <p>¿Prefieres automatizarlo? <a href="/n8n#calendar">Sincronizar con Google Calendar</a> o <a href="/n8n#alertas">detectar cambios con n8n</a>.</p>
+  </section>
+  <p><a href="/privacidad">Privacidad</a></p>
   <noscript>Activa JavaScript para preparar tus avisos.</noscript>
  </div>
 </Base>
 <script>
+ import { exportar } from "../lib/ical.ts";
  import { ejemplo, seleccionar, mensaje, type Agenda, type Filtro } from "../lib/avisos.ts";
  const el=(id:string)=>document.getElementById(id)!;
  const boton=(id:string)=>el(id) as HTMLButtonElement;
@@ -59,6 +66,7 @@ import Base from "../layouts/Base.astro";
    el("cuenta").textContent=seleccion.length+" de "+lista.length+" seleccionados"+(largo?" · Para abrir WhatsApp reduce la selección o copia el texto.":"");
    boton("abrir").disabled=!texto||largo;
    boton("copiar").disabled=!texto;
+   boton("ics").disabled=!texto;
    boton("todos").disabled=!lista.length;
    boton("todos").textContent=elegidos.size?"Quitar selección":"Seleccionar todo";
  }
@@ -121,6 +129,17 @@ import Base from "../layouts/Base.astro";
  };
  detalle.onchange=pintar;
  filtro.onchange=mostrar;
+ boton("ics").onclick=()=>{
+   const ics=exportar(lista.filter(e=>elegidos.has(e.id)),detalle.checked,datos===ejemplo);
+   const url=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));
+   const a=document.createElement("a");
+   a.href=url;
+   a.download=datos===ejemplo?"egela-ejemplo.ics":"egela-plazos.ics";
+   document.body.append(a);
+   a.click();
+   a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),30000);
+ };
  boton("abrir").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(el("texto").textContent||""),"_blank","noopener,noreferrer");
  boton("copiar").onclick=async()=>{
    try{await navigator.clipboard.writeText(el("texto").textContent||"");el("estado").textContent="Texto copiado."}
@@ -142,6 +161,7 @@ import Base from "../layouts/Base.astro";
  #lista label {border-bottom:2px solid #434474;padding:.8rem;background:#14142a;transition:background .15s}
  #lista label:has(:checked) {background:#232449;box-shadow:inset 4px 0 #83eed4}
  #panel .borrador {background:#171730;border:3px solid #565688;padding:clamp(.85rem,3vw,1.5rem);box-shadow:6px 6px #09091c}
+ #panel .extras {margin-top:2rem}
  #panel h2 {margin-top:0}
  #panel pre {white-space:pre-wrap;overflow-wrap:anywhere;background:#c1f5df;color:#10243a;font:inherit;padding:1rem;box-shadow:4px 4px #306064;user-select:all}
  #panel #fuente {color:#a7f8e1}
